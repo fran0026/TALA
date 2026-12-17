@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>T-PAPER</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#E6E8E4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="T-PAPER">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, shipped study app for Tanzanian students; warm, direct, never noisy.
+   IDEA: a well-kept course library you carry in your pocket.
+   PICTURE: the working prototype itself, phone or web, filling the screen.
+   COLOUR and TYPE: Savanna kit (teal anchor, sunflower and clay from the wheel); Plus Jakarta Sans, Inter, Source Serif 4.
+   LAYOUT: control bar on top, the device centred; flat tonal fills, no borders on cards, no gradients, no stripes. */
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0;scrollbar-width:none;-ms-overflow-style:none}
+*::-webkit-scrollbar{display:none}
+body{margin:0;background:#2A302E;color:#E2ECEA;font:15px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+.ms{font-family:'Material Symbols Rounded';font-weight:normal;font-style:normal;font-size:22px;line-height:1;display:inline-block;vertical-align:middle;-webkit-font-feature-settings:'liga';font-feature-settings:'liga';font-variation-settings:'FILL' 0;user-select:none;flex:none}
+.ms.f{font-variation-settings:'FILL' 1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+/* prototype control bar (not part of the product) */
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;padding:10px 16px;background:#1E2422;font-size:13px;position:sticky;top:0;z-index:50}
+.ctl b{font-family:'Plus Jakarta Sans';color:#5FD0BE;font-size:14px;margin-right:6px}
+.seg{display:inline-flex;background:#2E3634;border-radius:999px;padding:3px}
+.seg button{padding:7px 12px;border-radius:999px;color:#C3D2CF;font-weight:600;font-size:12.5px;min-height:32px}
+.seg button.on{background:#5FD0BE;color:#003A32}
+.ctl select{background:#2E3634;border:0;border-radius:999px;padding:8px 12px;color:#E2ECEA;font-weight:600;font-size:12.5px}
+.ctl .note{color:#9DB0AC;font-size:12px}
+.stage{display:flex;justify-content:center;padding:22px 12px 40px}
+.sample{text-align:center;color:#9DB0AC;font-size:12px;padding:0 12px 14px}
+</style>
+<div class="ctl" id="ctl"></div>
+<div class="stage" id="stage"></div>
+<div class="sample">Prototype with sample content: lecturer names, file sizes and some Semester 2 courses are illustrative.</div>
+
+<style>
+/* ===== product theme: Savanna (adapted) ===== */
+.app{--bg:#E6E8E4;--panel:#D5DCD8;--panel2:#C9D2CD;--text:#172221;--muted:#4A5856;--pri:#00695C;--onpri:#FFFFFF;--tonal:#B9DDD5;--ontonal:#00382F;--sun:#F5C542;--onsun:#2E2300;--link:#0B5CAD;
+ --notes:#CFE5DF;--past:#F1E2B0;--book:#EED9CC;--lnotes:#00695C;--lpast:#7A5000;--lbook:#9C4A2A;--ok:#2E6B30;--info:#0B5CAD;--warn:#7A5000;--err:#B3261E;--paper:#F3EBDD;--scrim:rgba(0,0,0,.4);
+ background:var(--bg);color:var(--text);position:relative;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+.app.dark{--bg:#131816;--panel:#1D2523;--panel2:#26302E;--text:#E2ECEA;--muted:#A3B7B4;--pri:#5FD0BE;--onpri:#003A32;--tonal:#10443D;--ontonal:#C9F2EB;--link:#8AB4F8;
+ --notes:#17312D;--past:#332B12;--book:#36231B;--lnotes:#5FD0BE;--lpast:#F5C542;--lbook:#F0A383;--ok:#81C995;--info:#8AB4F8;--warn:#F5C542;--err:#F2B8B5;--paper:#201C16;--scrim:rgba(0,0,0,.6)}
+.app.m{width:360px;height:800px;border-radius:28px;outline:10px solid #0C0F0E}
+.app.w{width:min(1440px,100%);height:860px;border-radius:14px}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column}
+.body{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.sb{height:24px;display:flex;justify-content:space-between;align-items:center;padding:0 18px;font-size:12px;color:var(--muted);font-weight:600;flex:none}
+.top{height:60px;display:flex;align-items:center;gap:6px;padding:0 8px 0 4px;flex:none}
+.ib{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:var(--text)}
+.ib:hover{background:var(--panel)}
+.wm{font-family:'Plus Jakarta Sans';font-weight:800;font-size:22px;color:var(--pri);letter-spacing:-.3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;padding:0 18px;border-radius:999px;font-weight:600;font-size:14px;white-space:nowrap}
+.bp{background:var(--pri);color:var(--onpri)}
+.bt{background:var(--tonal);color:var(--ontonal)}
+.bx{color:var(--pri)}
+.bn{background:var(--panel);color:var(--text)}
+.btn[disabled]{background:var(--panel2);color:var(--muted);cursor:not-allowed}
+.btn:focus-visible,.ib:focus-visible,.chip:focus-visible,.card:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.av{width:36px;height:36px;border-radius:999px;background:var(--tonal);color:var(--ontonal);display:grid;place-items:center;font-weight:700;font-size:13px}
+.h1{font-family:'Plus Jakarta Sans';font-weight:700;font-size:22px;line-height:28px;margin:0}
+.h2{font-family:'Plus Jakarta Sans';font-weight:600;font-size:17px;margin:0}
+.mu{color:var(--muted)}
+.sm{font-size:12px}
+.pad{padding:0 16px}
+</style>
+
+<style>
+/* search, context bar, chips */
+.search{position:relative;margin:4px 16px 0}
+.sf{height:52px;border-radius:999px;background:var(--panel);display:flex;align-items:center;gap:10px;padding:0 8px 0 16px}
+.sf input{flex:1;border:0;background:none;outline:0;font-size:15px}
+.sf input::placeholder{color:var(--muted)}
+.sres{position:absolute;left:0;right:0;top:58px;background:var(--panel);border-radius:20px;z-index:20;max-height:420px;overflow:auto;padding:8px 0}
+.sres h4{margin:8px 16px 4px;font-size:12px;color:var(--muted);font-weight:700}
+.sres button{display:block;width:100%;text-align:left;padding:10px 16px;min-height:48px}
+.sres button:hover{background:var(--panel2)}
+.sres .c1{font-size:14px}.sres .c2{font-size:12px;color:var(--muted)}
+.ctx{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:10px 16px 2px;scrollbar-width:none}
+.ctx .sep{color:var(--muted);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;background:var(--panel);font-size:13px;font-weight:600;white-space:nowrap;flex:none}
+.chip.c2{background:var(--panel2)}
+.chip.on{background:var(--tonal);color:var(--ontonal)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+.status{margin:8px 16px 0;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--pri)}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--panel2);border-top-color:var(--pri);animation:sp .7s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+
+<style>
+/* course cards */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 16px 24px}
+.w .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px;padding:12px 32px 32px}
+.card{display:flex;flex-direction:column;text-align:left;border-radius:16px;padding:8px;position:relative;transition:transform .15s}
+.card:active{transform:scale(.98)}
+.t-notes{background:var(--notes)}.t-past{background:var(--past)}.t-book{background:var(--book)}
+.cover{aspect-ratio:3/4;border-radius:12px;background:var(--panel2);display:flex;flex-direction:column;justify-content:space-between;padding:12px;overflow:hidden}
+.t-notes .cover{background:color-mix(in srgb,var(--lnotes) 22%,var(--panel2))}
+.t-past .cover{background:color-mix(in srgb,var(--lpast) 22%,var(--panel2))}
+.t-book .cover{background:color-mix(in srgb,var(--lbook) 22%,var(--panel2))}
+.cover .cc{font-family:'Plus Jakarta Sans';font-weight:800;font-size:22px;line-height:1.05}
+.cover .cn{font-size:12px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cover .ct{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700}
+.meta{padding:9px 4px 2px;display:flex;flex-direction:column;gap:3px}
+.l1{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.code{font-weight:700;font-size:13px}
+.tl{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700}
+.tl .ms{font-size:15px}
+.t-notes .tl{color:var(--lnotes)}.t-past .tl{color:var(--lpast)}.t-book .tl{color:var(--lbook)}
+.nm{font-size:14px;font-weight:600;line-height:18px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:36px}
+.md{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--muted);line-height:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md .ms{font-size:14px}
+.lock{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted)}
+.lock .ms{font-size:14px}
+.opening{position:absolute;left:8px;right:8px;bottom:8px;top:calc(8px + (100% - 16px) * 0);display:flex;align-items:flex-end}
+.opn{width:100%;border-radius:12px;background:var(--panel2);display:flex;align-items:center;gap:10px;padding:12px;font-size:12.5px;font-weight:700;color:var(--pri)}
+.remind{margin:10px 16px 0;background:var(--panel2);border-radius:16px;padding:12px 8px 12px 14px;display:flex;align-items:center;gap:12px}
+.remind .tx{flex:1;font-size:13px;font-weight:600}
+.empty{padding:40px 24px;text-align:center}
+.empty .ms{font-size:44px;color:var(--muted)}
+.prog{margin:0 16px 6px;background:var(--panel);border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:600;color:var(--info);display:flex;align-items:center;gap:10px}
+.pbar{flex:1;height:6px;border-radius:3px;background:var(--panel2);overflow:hidden}.pbar i{display:block;height:100%;background:var(--pri)}
+</style>
+
+<style>
+/* bottom nav, rail, sheets, dialogs, snackbar */
+.nav{height:80px;flex:none;background:var(--panel);display:flex;justify-content:space-around;align-items:center;padding-bottom:6px}
+.ni{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--muted);min-width:56px}
+.ni .pl{width:58px;height:32px;border-radius:999px;display:grid;place-items:center}
+.ni.on{color:var(--text)}.ni.on .pl{background:var(--tonal);color:var(--ontonal)}.ni.on .ms{font-variation-settings:'FILL' 1}
+.scrim{position:absolute;inset:0;background:var(--scrim);z-index:30}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-radius:24px 24px 0 0;z-index:31;padding:10px 20px 22px;max-height:80%;overflow:auto}
+.w .sheet{left:50%;right:auto;bottom:50%;transform:translate(-50%,50%);width:460px;border-radius:24px}
+.grab{width:36px;height:4px;border-radius:2px;background:var(--panel2);margin:0 auto 14px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 12px;border-radius:14px;min-height:52px;font-weight:600}
+.opt:hover{background:var(--panel2)}
+.opt.on{background:var(--tonal);color:var(--ontonal)}
+.dlg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(328px,92%);background:var(--panel);border-radius:28px;padding:22px 18px 16px;z-index:31}
+.w .dlg{width:440px}
+.crow{display:flex;align-items:center;gap:12px;background:var(--panel2);border-radius:14px;padding:10px 12px;margin-top:8px;width:100%;text-align:left;min-height:56px}
+.cb{width:22px;height:22px;border-radius:6px;background:var(--bg);display:grid;place-items:center;flex:none}
+.cb.on{background:var(--pri);color:var(--onpri)}
+.cb .ms{font-size:18px}
+.snack{position:absolute;left:12px;right:12px;bottom:92px;background:var(--text);color:var(--bg);border-radius:12px;padding:12px 14px;font-size:13.5px;font-weight:500;z-index:40;display:flex;gap:10px;align-items:center}
+.w .snack{left:50%;right:auto;transform:translateX(-50%);bottom:28px;width:min(520px,90%)}
+.prem{display:inline-flex;align-items:center;gap:3px;background:var(--sun);color:var(--onsun);border-radius:6px;padding:2px 6px;font-size:10.5px;font-weight:800}
+.prem .ms{font-size:13px}
+.free{display:inline-flex;background:var(--panel2);color:var(--ok);border-radius:6px;padding:2px 6px;font-size:10.5px;font-weight:800}
+/* web shell */
+.wsh{position:absolute;inset:0;display:flex}
+.rail{width:240px;background:var(--panel);padding:18px 12px;display:flex;flex-direction:column;gap:4px;flex:none}
+.ri{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);min-height:44px;width:100%;text-align:left}
+.ri:hover{background:var(--panel2)}
+.ri.on{background:var(--tonal);color:var(--ontonal)}.ri.on .ms{font-variation-settings:'FILL' 1}
+.wmain{flex:1;display:flex;flex-direction:column;min-width:0}
+.wtop{height:76px;display:flex;align-items:center;gap:12px;padding:0 24px 0 8px;flex:none}
+.wtop .search{flex:1;max-width:720px;margin:0 auto}
+</style>
+
+<style>
+/* course page, materials, reader, chat */
+.chead{margin:4px 16px 0;background:var(--panel);border-radius:20px;padding:16px}
+.tabs{display:flex;gap:6px;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none}
+.mrow{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:16px;padding:10px 12px;margin:8px 16px 0;width:calc(100% - 32px);text-align:left;min-height:64px}
+.ft{width:40px;height:48px;border-radius:8px;background:var(--panel2);display:grid;place-items:center;font-size:10.5px;font-weight:800;flex:none}
+.pill{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border-radius:999px;padding:3px 9px;font-size:11.5px;font-weight:600}
+.pill .ms{font-size:15px}
+.segc{display:flex;margin:6px 16px 8px;background:var(--panel);border-radius:999px;padding:4px;flex:none}
+.segc button{flex:1;height:38px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:5px}
+.segc button.on{background:var(--pri);color:var(--onpri)}
+.segc button[disabled]{opacity:.45;cursor:not-allowed}
+.pdfw{padding:8px 16px 70px}
+.pdf{background:#FFFFFF;color:#1B1B1B;border-radius:4px;padding:26px 22px;font-family:'Times New Roman',serif;font-size:12.5px;line-height:1.55;min-height:480px;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.pdf h3{font-size:16px;margin:0 0 10px}.pdf .hd{display:flex;justify-content:space-between;font-size:10px;color:#555;margin-bottom:16px}
+.pgi{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);background:var(--panel2);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;display:flex;gap:8px;align-items:center;z-index:5}
+.w .pgi{bottom:22px}
+.sty{margin:0 16px 70px;border-radius:20px;padding:20px 18px;font-family:'Source Serif 4',Georgia,serif;font-size:17px;line-height:28px;background:var(--panel)}
+.sty.paper{background:var(--paper)}
+.sty h3{font-family:'Plus Jakarta Sans';font-size:20px;line-height:26px;margin:0 0 10px}
+.chat{flex:1;overflow-y:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.welc{margin:auto 0;text-align:center;padding:10px 6px}
+.welc .g{font-family:'Plus Jakarta Sans';font-weight:600;font-size:24px;line-height:30px;margin:10px 0 6px}
+.sug{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.sug button{background:var(--panel);border-radius:999px;padding:10px 14px;font-size:13px;font-weight:500;min-height:40px}
+.ub{align-self:flex-end;max-width:84%;background:var(--tonal);color:var(--ontonal);border-radius:20px 20px 6px 20px;padding:10px 14px;font-size:14.5px}
+.ab{font-size:14.5px;line-height:22px}
+.src{display:inline-flex;align-items:center;gap:4px;color:var(--link);font-size:12.5px;font-weight:600;background:var(--panel);border-radius:999px;padding:6px 10px;margin:8px 6px 0 0;min-height:32px}
+.src .ms{font-size:16px}
+.dots{display:inline-flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:bl 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.25}}
+.comp{margin:0 12px 6px;background:var(--panel);border-radius:24px;padding:10px 10px 8px 14px;flex:none}
+.comp textarea{width:100%;border:0;background:none;resize:none;outline:0;font-size:15px;min-height:44px;max-height:120px}
+.comp textarea::placeholder{color:var(--muted)}
+.crw{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tool{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;min-height:36px}
+.send{width:40px;height:40px;border-radius:999px;background:var(--pri);color:var(--onpri);display:grid;place-items:center}
+.send[disabled]{background:var(--panel2);color:var(--muted)}
+.quiet{text-align:center;font-size:11.5px;color:var(--muted);padding:0 16px 10px;flex:none}
+.tmenu{position:absolute;left:14px;bottom:150px;width:290px;background:var(--panel2);border-radius:20px;padding:6px;z-index:32}
+.w .tmenu{bottom:120px;left:auto;right:auto}
+.tmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:14px;min-height:52px}
+.tmenu button:hover{background:var(--panel)}
+</style>
+
+<style>
+/* forms, files, tables */
+.fld{margin-top:14px}
+.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.inp{width:100%;height:50px;border-radius:12px;background:var(--panel);border:0;padding:0 14px;font-size:15px;outline:0}
+.inp:focus{box-shadow:0 0 0 2px var(--link)}
+.inp.er{box-shadow:0 0 0 2px var(--err)}
+.erm{display:flex;align-items:center;gap:4px;color:var(--err);font-size:12.5px;font-weight:600;margin-top:6px}
+.erm .ms{font-size:16px}
+select.inp{appearance:none;-webkit-appearance:none}
+.gbtn{width:100%;height:52px;border-radius:999px;background:var(--panel);display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:16px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--panel2)}
+.stepper{display:flex;gap:6px;margin:6px 0 16px}.stepper i{flex:1;height:4px;border-radius:2px;background:var(--panel2)}.stepper i.on{background:var(--pri)}
+.crumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px 16px 8px;font-size:13px;font-weight:600}
+.crumb button{color:var(--link);min-height:32px}
+.ftile{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:16px;padding:12px 14px;margin:8px 16px 0;width:calc(100% - 32px);text-align:left;min-height:60px}
+.fab{position:absolute;right:16px;bottom:96px;height:56px;border-radius:18px;background:var(--pri);color:var(--onpri);display:flex;align-items:center;gap:8px;padding:0 18px;font-weight:700;z-index:6}
+.w .fab{bottom:28px;right:28px}
+.tbl{margin:8px 24px 24px;display:flex;flex-direction:column;gap:4px}
+.tr{display:grid;gap:12px;align-items:center;background:var(--panel);border-radius:12px;padding:12px 14px;font-size:13.5px}
+.tr.th{background:var(--panel2);font-weight:700;font-size:12.5px;color:var(--muted)}
+.wpad{padding:4px 24px}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;padding:0 24px 24px}
+.box{background:var(--panel);border-radius:20px;padding:18px}
+.drop{background:var(--panel2);border-radius:16px;padding:22px;text-align:center;margin-top:14px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 24px}
+.kpi div{background:var(--panel);border-radius:16px;padding:14px}
+.kpi b{display:block;font-family:'Plus Jakarta Sans';font-size:24px}
+</style>
+
+<div id="files" style="display:none"><input type="file" id="fileIn" multiple></div>
+
+<script>
+/* ================= DATA ================= */
+const PROG={IS:"BSc Information Systems",ITBA:"BSc IT with Business Analytics",IDIT:"BSc Instructional Design and IT",MTA:"BSc Multimedia Technology and Animation",CNISE:"BSc Computer Networks and Information Security Eng.",CE:"BSc Computer Engineering",CS:"BSc Computer Science",SE:"BSc Software Engineering",CSDFE:"BSc Cyber Security and Digital Forensics Eng.",TE:"BSc Telecommunication Engineering",AIE:"BSc Artificial Intelligence Engineering",DSE:"BSc Data Science Engineering",ECE:"BSc Electronics and Communication Eng.",ME:"BSc Mechatronics Engineering",BIS:"BSc Business Information Systems",DCBE:"BSc Digital Contents and Broadcasting Eng."};
+const SHORT=k=>"BSc "+k;
+const COLLEGES=[["CIVE","College of Informatics and Virtual Education"],["CoED","College of Education"],["CNMS","College of Natural and Mathematical Sciences"],["CoBE","College of Business and Economics"],["CHSS","College of Humanities and Social Sciences"]];
+const LECT=["Dr. A. Mushi","Mr. J. Mwakalinga","Ms. R. Swai","Dr. P. Kimaro","Mr. H. Lyimo","Dr. S. Mrema","Ms. E. Massawe","Dr. K. Nyirenda"];
+// course: code,name,year,sem,progs,types{n:pages notes,p:pages past,b:pages book},lect,topics
+const C=[
+["CP 2103","Data Structures",2,1,["IS","CE","TE"],{n:48,p:16,b:612},0,["Introduction to data structures","Arrays and linked lists","Stacks","Queues","Trees and binary search trees","Graphs","Sorting and searching"]],
+["CP 2105","Object Oriented Programming in Java",2,1,["IS","ITBA","MTA","IDIT","SE","CS","CNISE","CSDFE","CE"],{n:62,p:12,b:1024},1,["Classes and objects","Inheritance and polymorphism","Interfaces","Exceptions","Collections"]],
+["CP 2102","Systems Analysis and Design",2,1,["IS","ITBA","IDIT","MTA","CS","SE","CE","TE","CNISE","CSDFE","DSE"],{n:44,p:12},2,["Systems development life cycle","Requirements gathering","Process modelling","Data modelling","System design"]],
+["CN 211","Computer Networking Protocols",2,1,["IS","CNISE","CE","TE","CS","SE","CSDFE","ITBA"],{n:35,p:10},3,["The OSI and TCP/IP models","IP addressing","Routing protocols","Transport protocols"]],
+["CP 2101","Introduction to Linux/Unix Systems",2,1,["IS","IDIT","ITBA","MTA","SE","CSDFE","CS","CE"],{n:40,p:8},4,["The shell","Files and permissions","Processes","Shell scripting"]],
+["BT 2103","Business Statistics",2,1,["IS","ITBA"],{n:30,b:410},5,["Describing data","Probability","Sampling","Hypothesis testing"]],
+["HI 2103","E-Health",2,1,["IS"],{n:28},6,["What is e-health","Health information systems","Telemedicine","Data privacy in health"]],
+["CP 111","Principles of Programming",1,1,["IS","ITBA","IDIT","MTA","CS","SE","CE","TE","CNISE","CSDFE","AIE","DSE"],{n:55,p:9,b:480},7,["Algorithms and flowcharts","Variables and types","Control structures","Functions","Arrays"]],
+["TN 1111","Discrete Mathematics for ICT",1,1,["IS","ITBA","IDIT","MTA","CE","CNISE","BIS","AIE","DSE"],{n:38,p:11,b:520},3,["Logic","Sets","Relations and functions","Counting"]],
+["IT 1102","Office Automation",1,1,["IS","ITBA","IDIT","MTA"],{n:31},2,["Word processing","Spreadsheets","Presentations"]],
+["IA 112","Introduction to Information Security",1,1,["CS","SE","CNISE","CSDFE","IS","CE"],{n:26,p:14},1,["Security goals","Threats and attacks","Cryptography basics"]],
+["DS 102","Development Studies",1,1,["IS","ITBA","IDIT","MTA","CS","SE","CE","TE","CNISE","CSDFE","AIE"],{n:22,p:6},5,["Theories of development","Contemporary issues"]],
+["IM 1101","Introduction to Information Systems",1,1,["IS","ITBA","MTA"],{n:34,p:7,b:390},0,["Information and systems","Types of information systems","IS in organisations"]],
+["CP 122","Programming in C",1,2,["IS","CS","SE","CE"],{n:50,p:10},7,["C basics","Pointers","Structures","Files"]],
+["TN 122","Probability and Statistics",1,2,["IS","ITBA","CS"],{n:36,p:8},5,["Probability","Distributions","Estimation"]],
+["IS 2201","Database Systems",2,2,["IS","ITBA"],{n:52,p:12,b:860},6,["The relational model","SQL","Normalisation","Transactions"]],
+["CP 2204","Web Programming",2,2,["IS","ITBA","MTA"],{n:46,p:9},4,["HTML and CSS","JavaScript","Server-side basics"]],
+["IS 2203","Human Computer Interaction",2,2,["IS","IDIT"],{n:33},2,["Users and tasks","Usability","Prototyping"]],
+["CP 311","Internet Programming II",3,1,["IS","ITBA","IDIT","MTA","CS","SE","CNISE","CSDFE"],{n:58,p:10},1,["Web frameworks","REST APIs","Authentication"]],
+["EME 314","ICT Entrepreneurship",3,1,["IS","ITBA","CS","SE","CE","TE","CNISE","CSDFE","IDIT","MTA","DSE"],{n:24,p:6},3,["Opportunity","Business models","Funding"]],
+].map(([code,name,year,sem,progs,types,l,topics])=>({code,name,year,sem,progs,types,lect:LECT[l],topics}));
+const TYPES={n:{k:"notes",lab:"Lecture notes",ic:"description",cls:"t-notes"},p:{k:"past",lab:"Past papers",ic:"quiz",cls:"t-past"},b:{k:"book",lab:"Textbook",ic:"menu_book",cls:"t-book"}};
+let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280;
+const ITEMS=[];C.forEach(c=>Object.entries(c.types).forEach(([t,pg])=>ITEMS.push({id:c.code+"|"+t,c,t,pg,score:rnd()+(c.year==2&&c.progs.includes("IS")?.3:0)})));
+ITEMS.sort((a,b)=>b.score-a.score);
+function mats(c,t){
+ if(t=="n")return c.topics.map((tp,i)=>({id:c.code+"|n|"+i,c,t,title:"Lecture "+(i+1)+": "+tp,pages:6+((i*5)%9),mb:(1.2+i*.4).toFixed(1),v:i%3?1:2}));
+ if(t=="p")return c.types.p?["2024/25","2023/24","2022/23"].map((y,i)=>({id:c.code+"|p|"+i,c,t,title:"Past paper "+y+" · Semester "+c.sem,pages:4+i,mb:(0.6+i*.2).toFixed(1),v:1})):[];
+ if(t=="b")return c.types.b?[{id:c.code+"|b|0",c,t,title:c.name+": recommended textbook",pages:c.types.b,mb:(c.types.b/40).toFixed(1),v:1}]:[];
+ return [];
+}
+const FD=c=>c.code+" "+c.name;
+
+/* ================= STATE ================= */
+const PHONE=(matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<600)||innerWidth<600;
+document.documentElement.classList.toggle("phone",PHONE);
+const S={view:PHONE?"m":"w",theme:"light",
+ net:"online",role:"guest",user:null,stack:[{s:"splash"}],type:"all",ctx:null,q:"",sres:false,opening:null,pin:null,overlay:null,snack:null,
+ pulled:{n:false,p:false,b:false},pulling:null,remindHidden:false,pick:{n:false,p:false,b:false},
+ tab:"n",chat:[],tool:"Kibonde",welcomeIdx:-1,paperMode:false,fontSz:17,
+ files:null,lect:[{t:"Lecture 5: Interfaces",c:"CP 2105",s:"ok"},{t:"Past paper 2024/25",c:"CP 2105",s:"proc"},{t:"Lab sheet 3",c:"CP 2105",s:"fail"},{t:"Lecture 1 (old version)",c:"CP 2105",s:"wd"}],
+ upErr:false,afterLogin:null,login:{step:1,email:"",mode:"code"},reg:{uni:"UDOM",col:"CIVE",prog:"IS",year:2,sem:1}};
+const cur=()=>S.stack[S.stack.length-1];
+const go=(s,o={})=>{S.stack.push({s,...o});S.overlay=null;R()};
+const back=()=>{if(S.stack.length>1)S.stack.pop();S.overlay=null;R()};
+const home=()=>{S.stack=[{s:"cat"}];R()};
+function snack(t,ic="info"){S.snack={t,ic};R();clearTimeout(snack.t);snack.t=setTimeout(()=>{S.snack=null;R()},3200)}
+const signed=()=>!!S.user;
+const isStaff=()=>!["guest","student"].includes(S.role);
+function ctxCourses(x){return C.filter(c=>c.progs.includes(x.prog)&&c.year==x.year&&c.sem==x.sem)}
+function semMats(){if(!S.user)return{n:[],p:[],b:[]};const cs=ctxCourses(S.user.ctx);const o={n:[],p:[],b:[]};cs.forEach(c=>["n","p","b"].forEach(t=>o[t].push(...mats(c,t))));return o}
+function onPhone(m){return S.user&&S.pulled[m.t]&&ctxCourses(S.user.ctx).includes(m.c)}
+function initFiles(){const cs=S.user?ctxCourses(S.user.ctx):[];S.files={name:"Personal Files",kids:cs.map(c=>({name:FD(c),kids:[{name:"Notes",kids:c.code=="CP 2103"?[{name:"My stack notes (photos).pdf",size:"3.4 MB",file:1}]:[]},{name:"Past papers",kids:[]},{name:"Textbooks",kids:[]}]}))};S.fpath=[]}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
+const I=(n,f)=>`<span class="ms${f?" f":""}" aria-hidden="true">${n}</span>`;
+</script>
+
+<script>
+{
+/* ================= GREETINGS ================= */
+window.greet=function(c,m){
+ const h=new Date().getHours(),d=new Date().getDay(),n=S.user?S.user.name:"there",cn=c?c.name:"your courses",cc=c?c.code:"";
+ const topic=c?c.topics[Math.min(3,c.topics.length-1)].toLowerCase():"today's topic";
+ const V=[];
+ if(h>=5&&h<12)V.push(["Good morning, "+n+".","Fresh start with "+cn+". Where shall we begin?"]);
+ else if(h<17&&h>=12)V.push(["Good afternoon, "+n+".","Let's make "+(m?m.title.split(": ")[1]||m.title:topic)+" feel easy."]);
+ else if(h>=17&&h<22)V.push(["Good evening, "+n+".","Revising "+(cc||"tonight")+"? I'm ready when you are."]);
+ else V.push(["Still studying, "+n+"?","Late nights count. Let's go through "+topic+" together."]);
+ if(d==0||d==6)V.push(["Happy weekend, "+n+".","A short session on "+topic+" could go a long way."]);
+ if(c)V.push(["Welcome to "+cc+", "+n+".","Ask me anything from this course's approved notes."]);
+ if(m)V.push(["Welcome back, "+n+".","You're reading "+m.title.split(" · ")[0]+". Ask about any page."]);
+ V.push(["Ready when you are, "+n+".","What would help most with "+cn+" right now?"]);
+ let i=Math.floor(Math.random()*V.length);if(V.length>1&&i==S.welcomeIdx)i=(i+1)%V.length;S.welcomeIdx=i;return V[i];
+};
+window.answer=function(q,c,m){
+ q=q.toLowerCase();const L=c.code=="CP 2103";
+ const pick=(k)=>{const i=c.topics.findIndex(t=>t.toLowerCase().includes(k));return i<0?0:i};
+ if(L&&q.includes("stack"))return{t:"A <b>stack</b> keeps items in last-in, first-out order. You add with <b>push</b> and remove the newest item with <b>pop</b>; <b>peek</b> reads the top without removing it. Lecture 3 uses the example of undo in a text editor: each edit is pushed, and undo pops the most recent one.",s:[[2,3],[2,5]]};
+ if(L&&q.includes("queue"))return{t:"A <b>queue</b> is first-in, first-out: items join at the rear (<b>enqueue</b>) and leave from the front (<b>dequeue</b>). Lecture 4 compares it with the line at a bank, and shows a circular array so the queue reuses free space.",s:[[3,2],[3,6]]};
+ if(L&&q.includes("tree"))return{t:"A <b>binary search tree</b> keeps every left child smaller and every right child larger than its parent, so searching halves the remaining nodes at each step when the tree is balanced. Lecture 5 shows insertion and the three traversals: in-order, pre-order and post-order.",s:[[4,4]]};
+ if(q.includes("summar"))return{t:"<b>Summary of "+(m?m.title.split(": ")[1]||m.title:c.name)+":</b> the lecture introduces the main idea, works through two examples, and ends with practice questions. The key terms to remember are listed on the last page.",s:[[m?mats(c,"n").findIndex(x=>x.id==m.id):0,1],[m?mats(c,"n").findIndex(x=>x.id==m.id):0,5]]};
+ if(q.includes("quiz"))return{t:"Here are three quick questions from this material:<br>1. What is the main difference between the two structures in this lecture?<br>2. Give one real-life example of each.<br>3. Which operation is fastest, and why?<br>Answer them and I'll check your reasoning.",s:[[0,7]]};
+ return{t:"From the approved "+c.code+" materials: "+c.topics[0].toLowerCase()+" sets the foundation, and the later lectures build on it with worked examples. Ask about a specific topic, such as "+c.topics.slice(1,3).join(" or ").toLowerCase()+", for a detailed explanation.",s:[[0,2]]};
+};
+/* document page text */
+window.pageText=function(m,p){
+ const tp=(m.title.split(": ")[1]||m.title);
+ const paras=[
+  "This page belongs to "+m.c.code+" "+m.c.name+". It covers "+tp.toLowerCase()+", following the course outline for Year "+m.c.year+", Semester "+m.c.sem+".",
+  "Definition. "+tp+" can be understood by first naming the parts involved and then describing how they work together. Students should be able to explain each part in their own words.",
+  "Example "+p+". Consider a simple case taken from daily life at the university, such as students queueing for registration or books stacked on a library trolley. Each case shows one rule of "+tp.toLowerCase()+".",
+  "Exercise. Write down two situations where this idea applies, and one where it does not. Compare your answers with a classmate before the tutorial."];
+ return paras;
+};
+}
+</script>
+
+<script>
+{
+/* ================= COMPONENTS ================= */
+window.cardHTML=function(it){
+ const T=TYPES[it.t],c=it.c,lockd=!signed()&&it.t=="b",op=S.opening==c.code&&it===window._firstOpen;
+ return `<button class="card ${T.cls}" data-a="card" data-id="${it.id}" aria-label="${esc(c.code+" "+c.name+", "+T.lab)}">
+ <div class="cover"><div class="ct"><span>${I(T.ic,1)}</span><span>${it.pg} pp</span></div><div><div class="cc">${c.code}</div><div class="cn">${esc(c.name)}</div></div></div>
+ <div class="meta"><div class="l1"><span class="code">${c.code}</span>${lockd?`<span class="lock">${I("lock")}Sign in to open</span>`:`<span class="tl">${I(T.ic)}${T.lab=="Lecture notes"?"Notes":T.lab=="Past papers"?"Past paper":"Textbook"}</span>`}</div>
+ <div class="nm">${esc(c.name)}</div>
+ <div class="md">${I("description")}${it.pg} pages · ${I("calendar_month")}Year ${c.year} · Sem ${c.sem}</div>
+ <div class="md">${I("account_balance")}UDOM · CIVE</div>
+ <div class="md">${I("person")}${c.lect}</div></div>
+ ${op?`<div class="opening"><div class="opn"><span class="spin"></span>Opening ${c.code} ${esc(c.name)}</div></div>`:""}
+ </button>`;
+};
+window.searchHTML=function(){
+ return `<div class="search"><div class="sf">${I("search")}<input id="q" type="search" autocomplete="off" aria-label="Search" placeholder="Search by course code, course name, programme or college" value="${esc(S.q)}">${S.q?`<button class="ib" data-a="qclear" aria-label="Clear search">${I("close")}</button>`:""}</div><div id="sres"></div></div>`;
+};
+window.resultsHTML=function(){
+ const q=S.q.trim().toLowerCase();if(!q||!S.sres)return"";
+ const cs=C.filter(c=>(c.code+" "+c.name).toLowerCase().includes(q)||c.code.replace(" ","").toLowerCase().includes(q.replace(/\s/g,""))).slice(0,6);
+ const ps=Object.entries(PROG).filter(([k,v])=>(k+" "+v).toLowerCase().includes(q)).slice(0,3);
+ const cl=COLLEGES.filter(([k,v])=>(k+" "+v).toLowerCase().includes(q)).slice(0,2);
+ const hl=s=>esc(s).replace(new RegExp("("+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"),"<b>$1</b>");
+ if(!cs.length&&!ps.length&&!cl.length)return `<div class="sres"><div class="empty" style="padding:20px">No results for "${esc(S.q)}". Try a course code like CP 2103.</div></div>`;
+ return `<div class="sres">${cs.length?"<h4>Courses</h4>"+cs.map(c=>`<button data-a="pickCourse" data-code="${c.code}"><div class="c1">${hl(c.code+" "+c.name)}</div><div class="c2">${SHORT(c.progs[0])} · Year ${c.year} · Semester ${c.sem} · CIVE · UDOM</div></button>`).join(""):""}
+ ${ps.length?"<h4>Programmes</h4>"+ps.map(([k,v])=>`<button data-a="pickProg" data-p="${k}"><div class="c1">${hl(v)}</div><div class="c2">CIVE · UDOM</div></button>`).join(""):""}
+ ${cl.length?"<h4>Colleges</h4>"+cl.map(([k,v])=>`<button data-a="pickCol" data-c="${k}"><div class="c1">${hl(v)}</div><div class="c2">UDOM</div></button>`).join(""):""}</div>`;
+};
+window.ctxHTML=function(){
+ const x=S.ctx;if(!x)return"";
+ const ch=(lv,t,last)=>`<button class="chip ${last?"on":"c2"}" data-a="switch" data-lv="${lv}">${t}${I("expand_more")}</button>`;
+ return `<div class="ctx" role="navigation" aria-label="Course context">${ch("uni","UDOM")}<span class="sep">›</span>${ch("col",x.col)}<span class="sep">›</span>${ch("prog",SHORT(x.prog))}<span class="sep">›</span>${ch("year","Year "+x.year)}<span class="sep">›</span>${ch("sem","Semester "+x.sem,1)}<button class="chip c2" data-a="ctxClear" aria-label="Clear context">${I("close")}Clear</button></div>`;
+};
+window.typeChips=function(){
+ return `<div class="chips">${[["all","All"],["n","Lecture notes"],["p","Past papers"],["b","Textbooks"]].map(([k,l])=>`<button class="chip ${S.type==k?"on":""}" data-a="type" data-t="${k}">${S.type==k?I("check"):""}${l}</button>`).join("")}</div>`;
+};
+window.navHTML=function(on){
+ const it=signed()?[["home","Home","cat"],["school","My courses","mine"],["folder","Personal Files","files"],["auto_awesome","Kibonde","kib"],["person","Profile","prof"]]:[["home","Home","cat"],["person","Profile","prof"]];
+ return `<nav class="nav">${it.map(([i,l,s])=>`<button class="ni ${on==s?"on":""}" data-a="nav" data-s="${s}"><span class="pl">${I(i)}</span>${l}</button>`).join("")}</nav>`;
+};
+window.railHTML=function(on){
+ let it;
+ if(S.role=="lecturer")it=[["home","Catalogue","cat"],["school","My courses","lmine"],["upload","Upload material","up"],["table_rows","My materials","lmat"],["inbox","Material requests","req"],["person","Profile","prof"]];
+ else if(isStaff())it=[["home","Catalogue","cat"],["dashboard","My workspace","work"],["person","Profile","prof"]];
+ else if(signed())it=[["home","Catalogue","cat"],["school","My courses","mine"],["folder","Personal Files","files"],["auto_awesome","Kibonde","kib"],["person","Profile","prof"]];
+ else it=[["home","Catalogue","cat"],["person","Profile","prof"]];
+ return `<aside class="rail"><div class="wm" style="padding:6px 14px 18px">T-PAPER</div>${it.map(([i,l,s])=>`<button class="ri ${on==s?"on":""}" data-a="nav" data-s="${s}">${I(i)}${l}</button>`).join("")}
+ <div style="margin-top:auto;padding:12px 14px;border-radius:16px;background:var(--panel2);font-size:12.5px" class="mu">${S.user?`Signed in as<br><b style="color:var(--text)">${esc(S.user.full)}</b><br>${roleName()}`:"Browsing as a guest"}</div></aside>`;
+};
+window.roleName=()=>({guest:"Guest",student:"Student",lecturer:"Lecturer",lm:"Lecturer Manager",smm:"Study Material Manager",um:"User Manager",aim:"AI Manager",team:"T-PAPER Team",admin:"System Administrator"})[S.role];
+window.topBar=function(o={}){
+ const right=signed()?`<button class="av" data-a="nav" data-s="prof" aria-label="Profile">${S.user.name[0]}</button>`:`<button class="btn bp" style="height:36px;padding:0 16px" data-a="login">Login</button>`;
+ if(S.view=="w")return"";
+ if(o.back)return `<div class="top"><button class="ib" data-a="back" aria-label="Back">${I("arrow_back")}</button><div style="flex:1;font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${o.title||""}</div>${o.right||""}</div>`;
+ return `<div class="top"><button class="ib" aria-label="Menu" data-a="nav" data-s="prof">${I("menu")}</button><span class="wm">T-PAPER</span><span style="flex:1"></span>${right}<span style="width:4px"></span></div>`;
+};
+window.progHTML=function(){
+ if(!S.pulling)return"";const p=S.pulling;
+ return `<div class="prog">${I("downloading")}<span style="white-space:nowrap">Pulling ${p.n} ${p.lab} · ${Math.round(p.pct)}%</span><span class="pbar"><i style="width:${p.pct}%"></i></span></div>`;
+};
+}
+</script>
+
+<script>
+{
+/* ================= SCREENS ================= */
+const SCR={};
+SCR.splash=()=>`<div class="scr" style="align-items:center;justify-content:center;gap:8px"><div class="wm" style="font-size:34px">T-PAPER</div><div class="mu">Your course materials, anywhere.</div></div>`;
+SCR.cat=()=>{
+ let list=S.ctx?ITEMS.filter(i=>ctxCourses(S.ctx).includes(i.c)):ITEMS;
+ if(S.type!="all")list=list.filter(i=>i.t==S.type);
+ if(S.pin){const p=list.filter(i=>i.c.code==S.pin);list=[...p,...list.filter(i=>i.c.code!=S.pin)]}
+ window._firstOpen=S.opening?list.find(i=>i.c.code==S.opening):null;
+ const nothing=signed()&&!S.pulled.n&&!S.pulled.p&&!S.pulled.b&&!S.remindHidden&&!S.pulling;
+ return `${topBar()}${progHTML()}${S.view=="m"?searchHTML():""}${ctxHTML()}
+ ${S.opening?`<div class="status"><span class="spin"></span>Opening ${S.opening} ${esc(C.find(c=>c.code==S.opening).name)}</div>`:""}
+ ${nothing?`<div class="remind">${I("cloud_download")}<div class="tx">Your semester isn't on this phone yet.</div><button class="btn bt" style="height:36px;padding:0 14px" data-a="pullOpen">Pull now</button><button class="ib" data-a="remindHide" aria-label="Dismiss">${I("close")}</button></div>`:""}
+ ${typeChips()}
+ ${list.length?`<div class="grid">${list.map(cardHTML).join("")}</div>`:`<div class="empty">${I("inventory_2")}<p><b>No materials here yet.</b><br><span class="mu">This ${S.ctx&&S.ctx.col!="CIVE"?"college":"semester"} has no published materials. Try another semester or clear the filters.</span></p></div>`}`;
+};
+SCR.course=(o)=>{
+ const c=C.find(x=>x.code==o.code),ts=["n","p","b"];
+ const ms=mats(c,S.tab);
+ return `${topBar({back:1,title:c.code,right:`<button class="ib" data-a="courseMenu" aria-label="More">${I("more_vert")}</button>`})}
+ ${S.view=="w"?`<div class="wpad" style="display:flex;align-items:center;gap:8px;padding-top:10px"><button class="ib" data-a="back" aria-label="Back">${I("arrow_back")}</button><span class="mu">Back to catalogue</span></div>`:""}
+ <div class="${S.view=="w"?"split":""}"><div>
+ <div class="chead"><div class="code" style="color:var(--pri)">${c.code}</div><h2 class="h1" style="margin-top:2px">${esc(c.name)}</h2>
+ <div class="mu sm" style="margin-top:6px">${SHORT((S.ctx&&c.progs.includes(S.ctx.prog))?S.ctx.prog:c.progs[0])} · Year ${c.year} · Semester ${c.sem} · CIVE · UDOM</div>
+ <div class="sm" style="margin-top:4px">${I("person")} ${c.lect}${c.progs.length>1?` · <span class="mu">Shared by ${c.progs.length} programmes</span>`:""}</div></div>
+ <div class="tabs">${ts.map(t=>`<button class="chip ${S.tab==t?"on":""}" data-a="tab" data-t="${t}">${TYPES[t].lab} (${mats(c,t).length})</button>`).join("")}</div>
+ ${ms.length?ms.map(m=>{const ph=onPhone(m),lk=!signed()&&m.t=="b";return `<button class="mrow" data-a="openMat" data-id="${m.id}"><span class="ft" style="color:var(--l${TYPES[m.t].k})">${m.t=="b"?"PDF":m.t=="p"?"PDF":(m.v==2?"PPT":"PDF")}</span><span style="flex:1"><span style="display:block;font-weight:600;font-size:14px">${esc(m.title)}</span><span class="mu sm">${m.pages} pages · ${m.mb} MB · version ${m.v}</span>
+ ${ph?`<span style="display:block;margin-top:4px"><span class="pill" style="color:var(--ok)">${I("check_circle")}On this phone</span></span>`:""}${lk?`<span style="display:block;margin-top:4px"><span class="pill mu">${I("lock")}Sign in to open</span></span>`:""}</span>${I("chevron_right")}</button>`}).join(""):
+ `<div class="empty" style="padding:28px">${I("draft")}<p><b>No ${TYPES[S.tab].lab.toLowerCase()} yet</b></p>${signed()&&S.role=="student"?`<button class="btn bt" data-a="request">Request this material</button>`:""}</div>`}
+ </div><div>
+ <div style="margin:14px 16px 24px"><button class="btn bt" style="width:100%;height:48px" data-a="askCourse" data-code="${c.code}">${I("auto_awesome")}Ask Anything about ${c.code}</button></div>
+ ${S.view=="w"?`<div class="box" style="margin:0 16px"><div class="h2">About this course</div><p class="mu sm">Topics: ${c.topics.join(", ")}.</p><p class="mu sm">Programmes: ${c.progs.map(SHORT).join(", ")}.</p></div>`:""}
+ </div></div>`;
+};
+SCR.reader=(o)=>{
+ const m=o.m,c=m.c,mode=o.mode,own=o.own;
+ const segs=`<div class="segc" role="tablist">${[["orig","Original file","picture_as_pdf"],["sty","Styled","article"],["ask","Ask Anything","auto_awesome"]].map(([k,l,i])=>`<button role="tab" class="${mode==k?"on":""}" data-a="mode" data-m="${k}" ${own&&k!="orig"?"disabled":""}>${S.view=="w"||mode==k?I(i):""}${l}</button>`).join("")}</div>`;
+ let inner="";
+ if(mode=="orig"){const P=o.page||1;const tx=own?["This is your own file, stored privately on this phone.","Personal files open in the Original file view. Ask Anything works on approved course materials."]:pageText(m,P);
+  inner=`<div class="body" id="rbody"><div class="pdfw"><div class="pdf"><div class="hd"><span>${c.code} · ${esc(c.name)}</span><span>Page ${P}</span></div><h3>${esc(own?m.title:(m.title.split(" · ")[0]))}</h3>${tx.map(t=>`<p>${esc(t)}</p>`).join("")}<p style="color:#555;font-size:11px;margin-top:40px">${own?"":c.lect+" · University of Dodoma"}</p></div></div></div>
+  <div class="pgi"><button class="ib" style="width:32px;height:32px" data-a="pg" data-d="-1" aria-label="Previous page">${I("chevron_left")}</button>${P} / ${m.pages}<button class="ib" style="width:32px;height:32px" data-a="pg" data-d="1" aria-label="Next page">${I("chevron_right")}</button></div>
+  ${own?`<div class="quiet" style="position:absolute;bottom:140px;left:0;right:0">Ask Anything works on approved course materials.</div>`:""}`}
+ else if(mode=="sty"){const tx=pageText(m,1).concat(pageText(m,2).slice(1));
+  inner=`<div class="body"><div class="pad" style="display:flex;justify-content:space-between;align-items:center;margin:2px 0 8px"><span class="mu sm">Styled view of the original file</span><span><button class="ib" data-a="fs" data-d="-1" aria-label="Smaller text">A-</button><button class="ib" data-a="fs" data-d="1" aria-label="Larger text">A+</button><button class="chip ${S.paperMode?"on":""}" data-a="paper">${I("contrast")}Paper</button></span></div>
+  <div class="sty ${S.paperMode?"paper":""}" style="font-size:${S.fontSz}px;line-height:${S.fontSz*1.65}px"><h3>${esc(m.title.split(": ")[1]||m.title)}</h3>${tx.map(t=>`<p>${esc(t)}</p>`).join("")}</div></div>`}
+ else inner=chatHTML(c,m);
+ return `${topBar({back:1,title:esc(m.title.split(" · ")[0]),right:`<button class="ib" aria-label="More">${I("more_vert")}</button>`})}
+ ${S.view=="w"?`<div class="wpad" style="display:flex;align-items:center;gap:8px;padding-top:10px"><button class="ib" data-a="back" aria-label="Back">${I("arrow_back")}</button><b>${esc(m.title)}</b></div>`:""}${segs}${inner}`;
+};
+window.chatHTML=function(c,m){
+ if(!S.chat.length&&!S.greet)S.greet=greet(c,m);
+ const g=S.greet;
+ const msgs=S.chat.map(x=>x.u?`<div class="ub">${esc(x.u)}</div>`:x.typing?`<div class="ab"><span class="dots"><i></i><i></i><i></i></span></div>`:`<div class="ab">${x.t}<div>${x.s.map(([li,pg])=>{const mm=mats(c,"n")[Math.max(0,li)]||mats(c,"n")[0];return `<button class="src" data-a="srcJump" data-id="${mm.id}" data-p="${pg}">${I("description")}${esc(mm.title.split(": ")[0])} · page ${pg}</button>`}).join("")}</div></div>`).join("");
+ const guest=!signed();
+ return `<div class="chat" id="chat">${S.chat.length?msgs:`<div class="welc"><span class="ms f" style="font-size:30px;color:var(--pri)">auto_awesome</span><div class="g">${esc(g[0])}</div><div class="mu">${esc(g[1])}</div>
+ ${guest?"":`<div class="sug">${["Summarise this lecture",c.code=="CP 2103"?"Explain stacks simply":"Explain "+c.topics[1].toLowerCase()+" simply","Quiz me on this chapter"].map(s=>`<button data-a="sug" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}</div>`}</div>
+ ${guest?`<div style="padding:0 16px 16px"><button class="btn bp" style="width:100%;height:50px" data-a="login">Sign in to ask</button></div>`:
+ `<div class="comp"><textarea id="ta" rows="1" placeholder="Ask about ${esc(c.code+" "+c.name)}…" aria-label="Message"></textarea><div class="crw"><button class="tool" data-a="toolMenu">${I(S.tool.startsWith("Kipanga")?"edit_note":"auto_awesome")}${S.tool}${I("expand_more")}</button><button class="send" data-a="send" aria-label="Send">${I("arrow_upward")}</button></div></div>
+ <div class="quiet">Answers come only from approved ${c.code} materials.</div>`}`;
+};
+SCR.kib=()=>{const c=S.user?ctxCourses(S.user.ctx)[0]:C[0];const m=mats(c,"n")[0];return SCR.reader({m,mode:"ask"}).replace(/<div class="segc"[\s\S]*?<\/div>/,`<div class="pad mu sm" style="margin:6px 0">Kibonde · ${c.code} ${esc(c.name)}</div>`)};
+SCR.mine=()=>{const cs=ctxCourses(S.user.ctx);return `${topBar({back:0})}<div class="pad"><h2 class="h1" style="margin:6px 0 2px">My courses</h2><div class="mu sm">${SHORT(S.user.ctx.prog)} · Year ${S.user.ctx.year} · Semester ${S.user.ctx.sem}</div></div>
+ ${cs.map(c=>`<button class="mrow" data-a="openCourse" data-code="${c.code}"><span class="ft" style="color:var(--pri)">${c.code.split(" ")[0]}</span><span style="flex:1"><b style="font-size:14px">${c.code}</b><span style="display:block;font-size:14px">${esc(c.name)}</span><span class="mu sm">${c.lect} · ${Object.keys(c.types).length} material types</span></span>${I("chevron_right")}</button>`).join("")}<div style="height:20px"></div>`};
+SCR.files=()=>{
+ if(!S.files)initFiles();let node=S.files;S.fpath.forEach(i=>node=node.kids[i]);
+ const crumbs=[S.files.name,...S.fpath.map((_,k)=>{let n=S.files;S.fpath.slice(0,k+1).forEach(i=>n=n.kids[i]);return n.name})];
+ return `${topBar()}<div class="pad"><h2 class="h1" style="margin:4px 0 0">Personal Files</h2></div>
+ <div class="crumb">${crumbs.map((c,k)=>k<crumbs.length-1?`<button data-a="fcrumb" data-k="${k}">${esc(c)}</button><span class="mu">›</span>`:`<span>${esc(c)}</span>`).join("")}</div>
+ ${node.kids.length?node.kids.map((k,i)=>k.file?`<button class="ftile" data-a="fopen" data-i="${i}"><span class="ft">${/\.(png|jpe?g)$/i.test(k.name)?"IMG":k.name.split(".").pop().toUpperCase().slice(0,4)}</span><span style="flex:1"><b style="font-size:14px">${esc(k.name)}</b><span class="mu sm" style="display:block">${k.size} · Added ${k.date||"this week"}</span></span>${I("more_vert")}</button>`:
+ `<button class="ftile" data-a="fdir" data-i="${i}"><span style="color:var(--pri)">${I("folder",1)}</span><span style="flex:1"><b style="font-size:14px">${esc(k.name)}</b><span class="mu sm" style="display:block">${k.kids.length} item${k.kids.length==1?"":"s"}</span></span>${I("chevron_right")}</button>`).join(""):
+ `<div class="empty">${I("folder_open")}<p><b>Nothing here yet.</b><br><span class="mu">Upload your own ${S.fpath.length>1?crumbs[crumbs.length-1].toLowerCase():"files"} for ${esc(crumbs[1]||"your courses").split(" ").slice(0,2).join(" ")}.</span></p><button class="btn bt" data-a="upload">Upload</button></div>`}
+ <div style="height:90px"></div><button class="fab" data-a="fabMenu">${I("add")}Upload</button>`;
+};
+SCR.prof=()=>`${topBar()}<div class="pad">${S.user?`<div style="display:flex;gap:12px;align-items:center;margin:6px 0 10px"><span class="av" style="width:52px;height:52px;font-size:20px">${S.user.name[0]}</span><div><div class="h2">${esc(S.user.full)}</div><div class="mu sm">${esc(S.user.email)}</div></div></div>
+ <div class="ctx" style="padding:0 0 8px">${["UDOM",S.user.ctx.col,SHORT(S.user.ctx.prog),"Year "+S.user.ctx.year,"Semester "+S.user.ctx.sem].map((t,i)=>`<span class="chip ${i==4?"on":"c2"}">${t}</span>`).join('<span class="sep">›</span>')}</div>`:
+ `<div class="box" style="margin:6px 0 12px"><div class="h2">Sign in to T-PAPER</div><p class="mu sm">Open textbooks, keep your semester offline and ask Kibonde.</p><button class="btn bp" data-a="login">Sign in</button></div>`}
+ <div class="h2" style="margin:16px 0 6px">Theme</div>${["System","Light","Dark"].map(t=>`<button class="opt ${(t.toLowerCase()==S.theme||(t=="System"&&S.themeSys))?"on":""}" data-a="theme" data-v="${t.toLowerCase()}">${I(t=="Dark"?"dark_mode":t=="Light"?"light_mode":"brightness_auto")}${t}</button>`).join("")}
+ ${S.user?`<div class="h2" style="margin:16px 0 6px">Offline reading</div><button class="opt" data-a="pullOpen">${I("cloud_download")}<span style="flex:1">Pull for offline<span class="mu sm" style="display:block">${["n","p","b"].filter(t=>S.pulled[t]).map(t=>TYPES[t].lab).join(", ")||"Nothing on this phone yet"}</span></span>${I("chevron_right")}</button>
+ <button class="opt" data-a="wifi">${I("wifi")}<span style="flex:1">Pull over Wi-Fi only</span><span class="cb ${S.wifi?"on":""}">${S.wifi?I("check"):""}</span></button>
+ <div class="opt">${I("storage")}<span style="flex:1">Storage used<span class="mu sm" style="display:block">${(S.pulled.n?86:0)+(S.pulled.p?19:0)+(S.pulled.b?240:0)} MB of 1.2 GB free</span></span></div>`:""}
+ <div class="h2" style="margin:16px 0 6px">More</div><div class="opt">${I("translate")}<span style="flex:1">Language<span class="mu sm" style="display:block">English · Kiswahili coming</span></span></div><div class="opt">${I("help")}Help</div>
+ ${S.user?`<button class="opt" data-a="signout" style="color:var(--err)">${I("logout")}Sign out</button>`:""}<p class="mu sm" style="margin:16px 4px 0">Prototype with sample content: lecturer names, file sizes and some Semester 2 courses are illustrative.</p><div style="height:24px"></div></div>`;
+SCR.login=()=>{const L=S.login;
+ const head=`${topBar({back:1,title:""})}<div class="pad" style="max-width:420px;margin:0 auto;width:100%">`;
+ if(L.step==1)return head+`<div class="wm" style="margin:10px 0 18px">T-PAPER</div><h2 class="h1">Sign in to T-PAPER</h2><p class="mu" style="margin:6px 0 22px">Save materials, study offline and ask Kibonde.</p>
+ <button class="gbtn" data-a="google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>
+ <div class="or">or</div><div class="fld"><label for="em">Email</label><input id="em" class="inp" type="email" placeholder="you@example.com" value="${esc(L.email)}"></div>
+ <button class="btn bp" style="width:100%;height:50px;margin-top:16px" data-a="emailGo">Continue with email</button>
+ <p class="mu sm" style="margin-top:18px">By continuing you agree to the <a href="#" style="color:var(--link)">Terms</a> and <a href="#" style="color:var(--link)">Privacy Policy</a>.</p><p class="mu sm">This is a prototype. Nothing you type is sent anywhere. Please don't enter a real password.</p></div>`;
+ if(L.step==1.5)return head+`<h2 class="h1" style="margin-top:12px">${L.mode=="code"?"Check your email":"Enter your password"}</h2><p class="mu" style="margin:6px 0 10px">${L.mode=="code"?"We sent a 6-digit code to "+esc(L.email||"your email")+".":"Signing in as "+esc(L.email||"your email")+"."}</p>
+ <div class="chips" style="padding:6px 0">${[["code","Email me a code"],["pw","Use a password"]].map(([k,l])=>`<button class="chip ${L.mode==k?"on":""}" data-a="lmode" data-m="${k}">${l}</button>`).join("")}</div>
+ ${L.mode=="code"?`<div class="fld"><label for="cd">6-digit code</label><input id="cd" class="inp" inputmode="numeric" maxlength="6" placeholder="123456" style="letter-spacing:6px;font-weight:700"></div><button class="bx sm" style="margin-top:10px;min-height:40px">Resend code</button>`:
+ `<div class="fld"><label for="pw">Password</label><input id="pw" class="inp" type="password" placeholder="Your password"></div><button class="bx sm" style="margin-top:10px;min-height:40px">Forgot password</button>`}
+ <button class="btn bp" style="width:100%;height:50px;margin-top:16px" data-a="toStep2">Continue</button></div>`;
+ if(L.step==2){const r=S.reg,ps=Object.keys(PROG);
+  const sel=(id,lab,opts,v)=>`<div class="fld"><label for="${id}">${lab}</label><select id="${id}" class="inp" data-a="regSel">${opts.map(([k,l])=>`<option value="${k}" ${k==v?"selected":""}>${l}</option>`).join("")}</select></div>`;
+  return head+`<div class="stepper"><i class="on"></i><i class="on"></i></div><div class="mu sm">Step 2 of 2</div><h2 class="h1" style="margin-top:6px">Your university details</h2><p class="mu" style="margin:6px 0 4px">So T-PAPER shows your courses first. You can still browse everything.</p>
+  ${sel("uni","University",[["UDOM","University of Dodoma (UDOM)"]],r.uni)}${sel("col","College",COLLEGES,r.col)}${sel("prog","Programme",r.col=="CIVE"?ps.map(k=>[k,PROG[k]]):[["",  "No programmes listed yet"]],r.prog)}
+  ${sel("year","Year of study",[1,2,3,4].map(y=>[y,"Year "+y]),r.year)}${sel("sem","Semester",[[1,"Semester 1"],[2,"Semester 2"]],r.sem)}
+  <button class="btn bp" style="width:100%;height:50px;margin-top:20px" data-a="finish">Finish setup</button><button class="btn bx" style="width:100%;margin-top:6px" data-a="back">Back</button><div style="height:20px"></div></div>`}
+ return head+`<div style="text-align:center;padding-top:40px"><span class="ms f" style="font-size:56px;color:var(--ok)">check_circle</span><h2 class="h1" style="margin-top:10px">You're all set, ${esc(S.user.name)}</h2>
+ <div class="ctx" style="justify-content:center;flex-wrap:wrap;padding:14px 0">${["UDOM",S.user.ctx.col,SHORT(S.user.ctx.prog),"Year "+S.user.ctx.year,"Semester "+S.user.ctx.sem].map((t,i)=>`<span class="chip ${i==4?"on":"c2"}">${t}</span>`).join('<span class="sep">›</span>')}</div>
+ <button class="btn bp" style="width:100%;height:50px;margin-top:10px" data-a="allSet">${S.afterLogin?"Continue to what you opened":"Go to my courses"}</button></div></div>`;
+};
+window.SCR=SCR;
+}
+</script>
+
+<script>
+{
+/* ================= WEB STAFF SCREENS ================= */
+const SCR=window.SCR;
+const tbl=(cols,heads,rows)=>`<div class="tbl"><div class="tr th" style="grid-template-columns:${cols}">${heads.map(h=>`<span>${h}</span>`).join("")}</div>${rows.map(r=>`<div class="tr" style="grid-template-columns:${cols}">${r.map(x=>`<span>${x}</span>`).join("")}</div>`).join("")}</div>`;
+const pill=(k)=>{const m={ok:["ok","check_circle","Published"],proc:["info","autorenew","Processing"],fail:["err","error","Failed · Retry"],wd:["muted","cloud_off","Withdrawn"],wait:["warn","pending","Waiting for checks"],pass:["ok","check_circle","Checks passed"]}[k];return `<span class="pill" style="color:var(--${m[0]})">${I(m[1])}${m[2]}</span>`};
+window.pill=pill;
+const head=(t,s)=>`<div class="wpad" style="padding-top:8px"><h2 class="h1">${t}</h2>${s?`<p class="mu sm" style="margin:4px 0 8px">${s}</p>`:""}</div>`;
+SCR.lmine=()=>head("My courses","Only the courses you are assigned to.")+tbl("1fr 2fr 1fr 1fr",["Code","Course","Materials","Requests"],[["<b>CP 2105</b>","Object Oriented Programming in Java","5 published","2 open"],["<b>CP 215</b>","Object Oriented Programming in Java (SE, CS)","5 published","0"],["<b>CP 311</b>","Internet Programming II","3 published","1 open"]]);
+SCR.up=()=>head("Upload material","CP 2105 · Object Oriented Programming in Java")+`<div class="split"><div class="box">
+ <div class="prog" style="margin:0 0 6px;color:var(--info);background:var(--panel2)">${I("info")}Publishing makes this visible to enrolled students. Kibonde indexing is a separate step.</div>
+ <div class="fld"><label for="u1">Course</label><select id="u1" class="inp"><option>CP 2105 · Object Oriented Programming in Java</option><option>CP 311 · Internet Programming II</option></select></div>
+ <div class="fld"><label for="u2">Material type</label><select id="u2" class="inp"><option>Lecture notes</option><option>Past paper</option><option>Textbook</option></select></div>
+ <div class="fld"><label for="u3">Title</label><input id="u3" class="inp ${S.upErr?"er":""}" placeholder="For example: Lecture 6: Generics">${S.upErr?`<div class="erm">${I("error")}A title is required before publishing.</div>`:""}</div>
+ <div class="drop">${I("upload_file")}<div style="font-weight:700;margin-top:6px">Drop a PDF or PowerPoint here</div><div class="mu sm">or <button class="bx" style="font-weight:700;text-decoration:underline" data-a="noop">browse files</button> · up to 50 MB</div></div>
+ <div class="fld"><label for="u4">Version notes</label><input id="u4" class="inp" placeholder="What changed in this version"></div>
+ <div style="display:flex;gap:10px;margin-top:18px"><button class="btn bp" data-a="publish">${I("publish")}Publish</button><button class="btn bn" data-a="noop">Save draft</button></div></div>
+ <div><div class="h2" style="margin:4px 0 8px">Recent uploads</div>${S.lect.map(r=>`<div class="tr" style="grid-template-columns:1fr auto;margin-bottom:4px"><span><b>${esc(r.t)}</b><span class="mu sm" style="display:block">${r.c}</span></span>${pill(r.s)}</div>`).join("")}</div></div>`;
+SCR.lmat=()=>head("My materials")+tbl("2fr 1fr 1.2fr 1fr",["Material","Course","Status","Actions"],S.lect.map(r=>[`<b>${esc(r.t)}</b>`,r.c,pill(r.s),`<span style="color:var(--link);font-weight:600">Replace · Withdraw</span>`]));
+SCR.req=()=>head("Material requests","Requests from students in your courses.")+tbl("2fr 1fr 1fr 1fr",["Request","Course","Students","Status"],[["Past paper 2023/24","CP 2105","2 students",pill("wait")],["Lecture 6 slides","CP 311","5 students",pill("wait")]]);
+SCR.work=()=>{const r=S.role;
+ if(r=="lm")return head("Lecturer assignments","Lecturer Manager workspace")+tbl("1.4fr 2fr 1fr",["Lecturer","Assigned courses","Status"],LECT.slice(0,6).map((l,i)=>[`<b>${l}</b>`,C.filter((c,k)=>k%6==i).map(c=>c.code).join(", "),`<span class="pill" style="color:var(--ok)">${I("check_circle")}Active</span>`]));
+ if(r=="smm")return head("All materials","Study Material Manager workspace: quality review and version history")+`<div class="kpi"><div><b>${ITEMS.length*4}</b><span class="mu sm">Published materials</span></div><div><b>12</b><span class="mu sm">Waiting for review</span></div><div><b>3</b><span class="mu sm">Failed uploads</span></div><div><b>7</b><span class="mu sm">Open requests</span></div></div>`+tbl("2fr 1fr 1fr 1fr",["Material","Course","Version","Status"],[["Lecture 4: Inheritance","CP 2105","2",pill("ok")],["Past paper 2024/25","CP 2102","1",pill("proc")],["Lecture 3: Stacks","CP 2103","3",pill("ok")],["Lab sheet 3","CP 215","1",pill("fail")]]);
+ if(r=="um")return head("Users","User Manager workspace")+tbl("1.4fr 1.6fr 1fr 1fr",["Name","Email","Role","Account"],[["Neema Joseph","neema@example.com","Student",`<span class="pill" style="color:var(--ok)">${I("check_circle")}Active</span>`],[LECT[1],"lecturer@example.com","Lecturer",`<span class="pill" style="color:var(--ok)">${I("check_circle")}Active</span>`],["Baraka Said","baraka@example.com","Student",`<span class="pill" style="color:var(--warn)">${I("pause_circle")}Suspended</span>`]]);
+ if(r=="aim")return head("AI tools","AI Manager workspace: tools per course, limits and answer quality")+tbl("1.2fr 1fr 1fr 1fr 1fr",["Course","Kibonde","Kibonde Plus","Kipanga","Answer quality"],C.slice(0,6).map((c,i)=>[`<b>${c.code}</b>`,`<span class="pill" style="color:var(--ok)">${I("check_circle")}On</span>`,i%2?`<span class="pill mu">${I("cloud_off")}Off</span>`:`<span class="pill" style="color:var(--ok)">${I("check_circle")}On</span>`,`<span class="pill mu">${I("cloud_off")}Off</span>`,(92-i*3)+"% cited correctly"]));
+ if(r=="team")return head("Validation queue","T-PAPER Team: materials waiting for checks before they reach the AI tools")+tbl("2fr 1fr 1.2fr 1fr",["Material","Course","Checks","Action"],[["Lecture 5: Interfaces","CP 2105",pill("wait"),`<button class="btn bt" style="height:34px" data-a="noop">Validate</button>`],["Lecture 3: Stacks","CP 2103",pill("pass"),"Sent to Kibonde"],["Past paper 2024/25","CP 2102",pill("wait"),`<button class="btn bt" style="height:34px" data-a="noop">Validate</button>`]]);
+ return head("Team and system","System Administrator workspace")+`<div class="kpi"><div><b>99.6%</b><span class="mu sm">Availability this month</span></div><div><b>11</b><span class="mu sm">Team members</span></div><div><b>15 min</b><span class="mu sm">Backup interval</span></div><div><b>OK</b><span class="mu sm">Tala Base server</span></div></div>`+tbl("1.4fr 1.6fr 1fr",["Member","Technical role","Status"],[["Francis Majisu","System Analyst and Technical Lead",`<span class="pill" style="color:var(--ok)">${I("check_circle")}Approved</span>`],["Agripina Mayanga","Project Manager",`<span class="pill" style="color:var(--ok)">${I("check_circle")}Approved</span>`],["Kalaghe Almas","Security Lead",`<span class="pill" style="color:var(--ok)">${I("check_circle")}Approved</span>`]]);
+};
+}
+</script>
+
+<script>
+{
+/* ================= OVERLAYS ================= */
+window.overlayHTML=function(){
+ const o=S.overlay;let h="";
+ if(o){
+  if(o.k=="switch"){const x=S.ctx,lv=o.lv;let opts=[];
+   if(lv=="sem")opts=[1,2].map(s=>[s,"Semester "+s,x.sem==s]);
+   if(lv=="year")opts=[1,2,3,4].map(y=>[y,"Year "+y,x.year==y]);
+   if(lv=="prog")opts=Object.entries(PROG).map(([k,v])=>[k,v,x.prog==k]);
+   if(lv=="col")opts=COLLEGES.map(([k,v])=>[k,v,x.col==k]);
+   if(lv=="uni")opts=[["UDOM","University of Dodoma",true]];
+   h=`<div class="sheet" role="dialog" aria-label="Switch"><div class="grab"></div><div class="h2" style="margin-bottom:8px">${{sem:"Switch semester",year:"Switch year of study",prog:"Switch programme",col:"Switch college",uni:"Switch university"}[lv]}</div>
+   ${opts.map(([v,l,on])=>`<button class="opt ${on?"on":""}" data-a="setLv" data-lv="${lv}" data-v="${v}">${on?I("check"):I("radio_button_unchecked")}${esc(l)}</button>`).join("")}${lv=="uni"?`<p class="mu sm" style="margin:10px 4px 0">More universities are coming.</p>`:""}</div>`}
+  if(o.k=="locked")h=`<div class="sheet"><div class="grab"></div><span class="ms f" style="font-size:34px;color:var(--pri)">lock_open</span><div class="h1" style="margin:8px 0 6px">Sign in to continue</div><p class="mu" style="margin:0 0 16px">Sign in to open textbooks, keep your semester offline and ask Kibonde. It takes less than a minute.</p>
+   <button class="gbtn" data-a="google" style="background:var(--panel2)">${I("account_circle")}Continue with Google</button><button class="btn bp" style="width:100%;height:50px;margin-top:10px" data-a="login">Continue with email</button><button class="btn bx" style="width:100%;margin-top:6px" data-a="close">Not now</button></div>`;
+  if(o.k=="pull"){const sm=semMats(),pk=S.pick,any=pk.n||pk.p||pk.b,all=pk.n&&pk.p&&pk.b;
+   const row=(k,l,list,mb)=>`<button class="crow" data-a="pick" data-k="${k}"><span class="cb ${pk[k]?"on":""}">${pk[k]?I("check"):""}</span><span style="flex:1"><b style="font-size:14px">${l}</b><span class="mu sm" style="display:block">${list.length} files · ${mb} MB${S.pulled[k]?" · already on this phone":""}</span></span></button>`;
+   h=`<div class="dlg" role="dialog" aria-label="Pull for offline"><span class="ms" style="font-size:32px;color:var(--pri)">cloud_download</span><div class="h1" style="margin:8px 0 6px;font-size:20px">Keep your semester with you</div><p class="mu" style="margin:0 0 6px;font-size:14px">Pull your materials now so T-PAPER keeps working when the network is down.</p>
+   <button class="crow" data-a="pick" data-k="all"><span class="cb ${all?"on":""}">${all?I("check"):""}</span><span style="flex:1"><b style="font-size:14px">All semester materials</b><span class="mu sm" style="display:block">${sm.n.length+sm.p.length+sm.b.length} files · ${86+19+240} MB</span></span></button>
+   ${row("n","Lecture notes only",sm.n,86)}${row("p","Past papers only",sm.p,19)}${row("b","Textbooks only",sm.b,240)}
+   <div class="mu sm" style="margin:10px 2px 14px">Free space on this phone: 1.2 GB</div>
+   <div style="display:flex;justify-content:flex-end;gap:8px"><button class="btn bx" data-a="pullLater">Not now</button><button class="btn bp" data-a="pullGo" ${any?"":"disabled"}>Pull selected</button></div></div>`}
+  if(o.k=="tools")h=`<div class="tmenu" role="menu">${[["Kibonde","auto_awesome","Explains and summarises lectures",0],["Kibonde Plus","hub","Connects lectures with past papers",1],["Kipanga","edit_note","Guides you through assignments",1],["Kipanga Plus","fact_check","Works through past-paper questions",1]].map(([n,i,d,p])=>`<button data-a="pickTool" data-n="${n}">${I(i)}<span style="flex:1"><b style="font-size:14px">${n}</b> ${p?`<span class="prem">${I("lock")}PREMIUM</span>`:`<span class="free">Free</span>`}<span class="mu sm" style="display:block">${d}</span></span>${S.tool==n?I("check"):""}</button>`).join("")}</div>`;
+  if(o.k=="premium")h=`<div class="sheet"><div class="grab"></div><span class="prem">${I("lock")}PREMIUM</span><div class="h1" style="margin:10px 0 4px">${o.n}</div><p class="mu" style="margin:0 0 12px">${{"Kibonde Plus":"Connects concepts across lectures and links them to past papers.","Kipanga":"Guides you through assignments using your course materials.","Kipanga Plus":"Explains past-paper questions step by step and shows missed points."}[o.n]}</p>
+   <div class="box" style="background:var(--panel2);padding:14px"><b>Monthly subscription</b><div class="mu sm">Price to be confirmed · cancel any time</div></div><div class="h2" style="margin:14px 0 4px;font-size:15px">Pay with</div>
+   ${["Vodacom M-Pesa","Airtel Money","Halotel HaloPesa","Mixx by Yas","CRDB","NMB","NBC"].map(p=>`<div class="opt">${I("account_balance_wallet")}${p}</div>`).join("")}
+   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn bx" data-a="close">Not now</button><button class="btn bp" data-a="close">Subscribe</button></div></div>`;
+  if(o.k=="fab")h=`<div class="sheet"><div class="grab"></div><button class="opt" data-a="upload">${I("upload_file")}Upload file</button><button class="opt" data-a="newFolder">${I("create_new_folder")}New folder</button></div>`;
+  if(o.k=="newFolder")h=`<div class="dlg"><div class="h2">New folder</div><div class="fld"><label for="nf">Folder name</label><input id="nf" class="inp" placeholder="For example: Assignments"></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn bx" data-a="close">Cancel</button><button class="btn bp" data-a="mkFolder">Create</button></div></div>`;
+  if(o.k=="courseMenu")h=`<div class="sheet"><div class="grab"></div><button class="opt" data-a="pullOpen">${I("cloud_download")}Pull for offline</button><button class="opt" data-a="close">${I("share")}Share course</button></div>`;
+  h=(o.k=="tools"?`<div class="scrim" data-a="close" style="background:transparent"></div>`:`<div class="scrim" data-a="close"></div>`)+h;
+ }
+ if(S.snack)h+=`<div class="snack" role="status">${I(S.snack.ic)}<span>${esc(S.snack.t)}</span></div>`;
+ return h;
+};
+}
+</script>
+
+<script>
+{
+/* ================= RENDER ================= */
+const stage=document.getElementById("stage"),ctl=document.getElementById("ctl");
+function controls(){
+ const seg=(a,v,opts)=>`<span class="seg">${opts.map(([k,l])=>`<button class="${v==k?"on":""}" data-c="${a}" data-v="${k}">${l}</button>`).join("")}</span>`;
+ ctl.innerHTML=`<b>T-PAPER prototype</b>${PHONE?"":seg("view",S.view,[["m","Mobile"],["w","Web"]])}${seg("theme",S.theme,[["light","Light"],["dark","Dark"]])}${seg("net",S.net,[["online","Online"],["offline","Network down"]])}
+ <select data-c="role" aria-label="Signed in as">${[["guest","Guest"],["student","Student: Neema"],["lecturer","Lecturer"],["lm","Lecturer Manager"],["smm","Study Material Manager"],["um","User Manager"],["aim","AI Manager"],["team","T-PAPER Team"],["admin","System Administrator"]].filter(([k])=>!PHONE||k=="guest"||k=="student").map(([k,l])=>`<option value="${k}" ${S.role==k?"selected":""}>${l}</option>`).join("")}</select>
+ <button class="seg" data-c="remind" style="padding:7px 12px;color:#C3D2CF;font-weight:600;font-size:12.5px">Simulate a pull reminder</button><button class="seg" data-c="restart" style="padding:7px 12px;color:#C3D2CF;font-weight:600;font-size:12.5px">Restart</button>`;
+}
+window.R=function(){
+ controls();
+ const s=cur(),f=SCR[s.s];
+ let content=f?f(s):"";
+ const navOn=["cat","mine","files","kib","prof"].includes(s.s)?s.s:"";
+ const full=["splash","login"].includes(s.s);
+ let html;
+ if(S.view=="m"){
+  html=`<div class="app m ${S.theme=="dark"?"dark":""}"><div class="scr"><div class="sb"><span>09:41</span><span>${S.net=="offline"?I("signal_cellular_off"):I("signal_cellular_alt")} ${I("battery_5_bar")}</span></div>
+  ${s.s=="reader"&&s.mode=="ask"||s.s=="kib"?`<div class="scr" style="position:relative;flex:1;display:flex;flex-direction:column">${content}</div>`:s.s=="reader"?`<div style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative">${content}</div>`:`<div class="body" id="mbody">${content}</div>`}
+  ${full||s.s=="reader"||s.s=="course"?"":navHTML(navOn)}</div>${overlayHTML()}</div>`;
+ }else{
+  const railOn=["course","reader"].includes(s.s)?"cat":s.s;
+  html=`<div class="app w ${S.theme=="dark"?"dark":""}">${full?`<div class="scr"><div class="body">${s.s=="splash"?content:`<div style="max-width:480px;margin:30px auto;background:var(--panel);border-radius:28px;padding:10px 10px 24px">${content}</div>`}</div></div>`:
+  `<div class="wsh">${railHTML(railOn)}<div class="wmain"><div class="wtop">${searchHTML()}<button class="ib" data-a="themeFlip" aria-label="Theme">${I(S.theme=="dark"?"light_mode":"dark_mode")}</button><button class="ib" aria-label="Notifications">${I("notifications")}</button>${signed()?`<button class="av" data-a="nav" data-s="prof">${S.user.name[0]}</button>`:`<button class="btn bp" data-a="login">Login</button>`}</div>
+  ${s.s=="reader"?`<div style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative;max-width:980px;width:100%;margin:0 auto">${content}</div>`:s.s=="kib"?`<div style="flex:1;display:flex;flex-direction:column;min-height:0;position:relative;max-width:820px;width:100%;margin:0 auto">${content}</div>`:`<div class="body">${content}</div>`}</div></div>`}${overlayHTML()}</div>`;
+ }
+ const keepScroll=document.getElementById("mbody")||document.querySelector(".app .body");const st=keepScroll?keepScroll.scrollTop:0,sameScreen=R.last==s;
+ stage.innerHTML=html;R.last=s;
+ const nb=document.getElementById("mbody")||document.querySelector(".app .body");if(nb&&sameScreen)nb.scrollTop=st;
+ const sr=document.getElementById("sres");if(sr)sr.innerHTML=resultsHTML();
+ const ch=document.getElementById("chat");if(ch)ch.scrollTop=ch.scrollHeight;
+};
+}
+</script>
+
+<script>
+{
+/* ================= ACTIONS ================= */
+const A={};
+const openItem=(it)=>{ // from catalogue card
+ if(!signed()&&it.t=="b"){S.afterLogin={k:"course",code:it.c.code,t:"b"};S.overlay={k:"locked"};return R()}
+ S.tab=it.t;go("course",{code:it.c.code});
+};
+A.card=d=>{const it=ITEMS.find(i=>i.id==d.id);openItem(it)};
+A.back=()=>{back()};
+A.nav=d=>{if(d.s=="files"&&!signed()){S.overlay={k:"locked"};return R()}
+ if(["mine","files","kib"].includes(d.s)&&!signed())return;S.chat=[];S.greet=null;S.stack=[{s:d.s}];R()};
+A.login=()=>{S.overlay=null;S.login={step:1,email:"",mode:"code"};go("login")};
+A.google=()=>{S.login.email="neema@gmail.com";S.overlay=null;S.login.step=2;if(cur().s!="login")S.stack.push({s:"login"});R()};
+A.emailGo=()=>{S.login.email=(document.getElementById("em")||{}).value||"";S.login.step=1.5;R()};
+A.lmode=d=>{S.login.mode=d.m;R()};
+A.toStep2=()=>{S.login.step=2;R()};
+A.regSel=()=>{};
+A.finish=()=>{const g=id=>document.getElementById(id).value;S.reg={uni:g("uni"),col:g("col"),prog:g("prog")||"IS",year:+g("year"),sem:+g("sem")};
+ S.user={name:"Neema",full:"Neema Joseph",email:S.login.email||"neema@gmail.com",ctx:{...S.reg}};S.role="student";S.files=null;S.login.step=3;R()};
+A.allSet=()=>{const al=S.afterLogin;S.afterLogin=null;S.ctx={...S.user.ctx};S.pin=null;
+ S.stack=[{s:"cat"}];
+ if(al&&al.k=="course"){S.tab=al.t;S.stack.push({s:"course",code:al.code});if(al.t=="b"){const m=mats(C.find(c=>c.code==al.code),"b")[0];if(m)S.stack.push({s:"reader",m,mode:"orig",page:1})}}
+ S.pick={n:false,p:false,b:false};S.overlay={k:"pull"};R()};
+A.signout=()=>{S.user=null;S.role="guest";S.pulled={n:false,p:false,b:false};S.ctx=null;S.pin=null;S.stack=[{s:"cat"}];R()};
+A.type=d=>{S.type=d.t;R()};
+A.qclear=()=>{S.q="";S.sres=false;R()};
+A.pickCourse=d=>{const c=C.find(x=>x.code==d.code);const prog=S.user&&c.progs.includes(S.user.ctx.prog)?S.user.ctx.prog:c.progs[0];
+ S.q=c.code+" "+c.name;S.sres=false;S.ctx={uni:"UDOM",col:"CIVE",prog,year:c.year,sem:c.sem};S.pin=c.code;S.opening=c.code;S.type="all";S.stack=[{s:"cat"}];R();
+ const b=document.getElementById("mbody")||document.querySelector(".app .body");if(b)b.scrollTop=0;
+ setTimeout(()=>{S.opening=null;S.tab=Object.keys(c.types)[0];go("course",{code:c.code})},900)};
+A.pickProg=d=>{S.sres=false;S.q=PROG[d.p];S.ctx={uni:"UDOM",col:"CIVE",prog:d.p,year:1,sem:1};S.pin=null;R()};
+A.pickCol=d=>{S.sres=false;S.q="";S.ctx={uni:"UDOM",col:d.c,prog:"IS",year:1,sem:1};S.pin=null;R()};
+A.switch=d=>{S.overlay={k:"switch",lv:d.lv};R()};
+A.setLv=d=>{const x=S.ctx,v=d.v;
+ if(d.lv=="sem")x.sem=+v;if(d.lv=="year")x.year=+v;if(d.lv=="prog"){x.prog=v;x.sem=x.sem||1}if(d.lv=="col"){x.col=v}
+ if(S.pin&&!ctxCourses(x).some(c=>c.code==S.pin))S.pin=null;S.overlay=null;R()};
+A.ctxClear=()=>{S.ctx=null;S.pin=null;S.q="";R()};
+A.tab=d=>{S.tab=d.t;R()};
+A.openMat=d=>{const [code,t,i]=d.id.split("|");const c=C.find(x=>x.code==code),m=mats(c,t)[+i];
+ if(!signed()&&t=="b"){S.afterLogin={k:"course",code,t:"b"};S.overlay={k:"locked"};return R()}
+ if(S.net=="offline"&&!onPhone(m))return snack("This material isn't on your phone yet. Pull it when you're back online.","cloud_off");
+ S.chat=[];S.greet=null;go("reader",{m,mode:"orig",page:1})};
+A.openCourse=d=>{S.tab="n";go("course",{code:d.code})};
+A.mode=d=>{const s=cur();if(d.m!="orig"&&!signed()){S.overlay={k:"locked"};return R()}
+ if(d.m=="ask"&&S.net=="offline")return snack("Ask Anything needs a connection. Your pulled materials still open.","cloud_off");
+ s.mode=d.m;R()};
+A.pg=d=>{const s=cur();s.page=Math.min(s.m.pages,Math.max(1,(s.page||1)+ +d.d));R()};
+A.fs=d=>{S.fontSz=Math.min(23,Math.max(14,S.fontSz+ +d.d));R()};
+A.paper=()=>{S.paperMode=!S.paperMode;R()};
+A.askCourse=d=>{const c=C.find(x=>x.code==d.code);const m=mats(c,"n")[0];if(!signed()){S.overlay={k:"locked"};return R()}
+ if(S.net=="offline")return snack("Ask Anything needs a connection. Your pulled materials still open.","cloud_off");S.chat=[];S.greet=null;go("reader",{m,mode:"ask",page:1})};
+const ctxOfChat=()=>{const s=cur();if(s.s=="reader")return[s.m.c,s.m];const c=S.user?ctxCourses(S.user.ctx)[0]:C[0];return[c,mats(c,"n")[0]]};
+const ask=q=>{if(!q.trim())return;if(S.net=="offline")return snack("Ask Anything needs a connection. Your pulled materials still open.","cloud_off");
+ const [c,m]=ctxOfChat();S.chat.push({u:q},{typing:1});R();setTimeout(()=>{S.chat.pop();S.chat.push(answer(q,c,m));R()},900)};
+A.send=()=>{const t=document.getElementById("ta");ask(t?t.value:"")};
+A.sug=d=>ask(d.q);
+A.srcJump=d=>{const [code,t,i]=d.id.split("|");const c=C.find(x=>x.code==code);const m=mats(c,t)[+i];const s=cur();
+ if(s.s=="reader"){s.m=m;s.mode="orig";s.page=Math.min(m.pages,+d.p)}else go("reader",{m,mode:"orig",page:+d.p});R()};
+A.toolMenu=()=>{S.overlay={k:"tools"};R()};
+A.pickTool=d=>{if(d.n!="Kibonde"){S.overlay={k:"premium",n:d.n};return R()}S.tool=d.n;S.overlay=null;R()};
+A.close=()=>{S.overlay=null;R()};
+A.pullOpen=()=>{if(!signed()){S.overlay={k:"locked"};return R()}S.pick={n:false,p:false,b:false};S.overlay={k:"pull"};R()};
+A.pick=d=>{const p=S.pick;if(d.k=="all"){const v=!(p.n&&p.p&&p.b);p.n=p.p=p.b=v}else p[d.k]=!p[d.k];R()};
+A.pullLater=()=>{S.overlay=null;S.remindHidden=false;R();snack("No problem. We'll remind you, because offline access matters.","schedule")};
+A.pullGo=()=>{const ks=["n","p","b"].filter(k=>S.pick[k]);if(!ks.length)return;const sm=semMats();
+ if(S.net=="offline"){S.overlay=null;return snack("You're offline. Pulling will start when the network is back.","cloud_off")}
+ const n=ks.reduce((a,k)=>a+sm[k].length,0),lab=ks.length==3?"semester materials":ks.length==1?{n:"lecture notes",p:"past papers",b:"textbooks"}[ks[0]]:"materials";
+ S.overlay=null;S.pulling={pct:0,n,lab,ks};R();
+ const tick=setInterval(()=>{S.pulling.pct+=8+Math.random()*10;if(S.pulling.pct>=100){clearInterval(tick);ks.forEach(k=>S.pulled[k]=true);S.pulling=null;snack("Your "+lab+" are ready offline.","check_circle")}else R()},420)};
+A.remindHide=()=>{S.remindHidden=true;R()};
+A.wifi=()=>{S.wifi=!S.wifi;R()};
+A.theme=d=>{S.themeSys=d.v=="system";S.theme=d.v=="system"?(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):d.v;R()};
+A.themeFlip=()=>{S.theme=S.theme=="dark"?"light":"dark";S.themeSys=false;R()};
+A.request=()=>snack("Request sent. The lecturer will see it.","check_circle");
+A.courseMenu=()=>{S.overlay={k:"courseMenu"};R()};
+A.fdir=d=>{S.fpath.push(+d.i);R()};
+A.fcrumb=d=>{S.fpath=S.fpath.slice(0,+d.k);R()};
+A.fabMenu=()=>{S.overlay={k:"fab"};R()};
+A.upload=()=>{S.overlay=null;R();document.getElementById("fileIn").click()};
+A.newFolder=()=>{S.overlay={k:"newFolder"};R()};
+const curNode=()=>{let n=S.files;S.fpath.forEach(i=>n=n.kids[i]);return n};
+A.mkFolder=()=>{const v=(document.getElementById("nf").value||"New folder").trim();curNode().kids.push({name:v,kids:[]});S.overlay=null;R()};
+A.fopen=d=>{const f=curNode().kids[+d.i];const c=S.user?ctxCourses(S.user.ctx)[0]:C[0];go("reader",{m:{id:"own",c,t:"n",title:f.name,pages:3},mode:"orig",page:1,own:1})};
+A.publish=()=>{const t=document.getElementById("u3");if(!t.value.trim()){S.upErr=true;return R()}S.upErr=false;const row={t:t.value.trim(),c:"CP 2105",s:"proc"};S.lect.unshift(row);R();snack("Uploaded. Processing has started.","autorenew");setTimeout(()=>{row.s="ok";R()},2500)};
+A.noop=()=>{};
+document.getElementById("fileIn").addEventListener("change",e=>{const fs=[...e.target.files];if(!fs.length)return;const n=curNode();
+ fs.forEach(f=>n.kids.push({name:f.name,size:(f.size/1048576).toFixed(1)+" MB",file:1,date:"today"}));e.target.value="";R();snack(fs.length+" file"+(fs.length>1?"s":"")+" added to "+n.name+".","check_circle")});
+document.addEventListener("click",e=>{
+ const c=e.target.closest("[data-c]");
+ if(c){const k=c.dataset.c,v=c.dataset.v;
+  if(k=="view")S.view=v;if(k=="theme"){S.theme=v;S.themeSys=false}if(k=="net"){S.net=v;snack(v=="offline"?"Network down: the app looks the same; only pulled materials open.":"Back online.",v=="offline"?"cloud_off":"wifi")}
+  if(k=="restart"){location.reload();return}
+  if(k=="remind"){if(!signed())return snack("Sign in as the student first to see pull reminders.","info");S.pick={n:false,p:false,b:false};S.overlay={k:"pull"}}
+  return R()}
+ const a=e.target.closest("[data-a]");if(!a)return;const f=A[a.dataset.a];if(f&&a.tagName!="SELECT")f(a.dataset);
+});
+document.addEventListener("change",e=>{
+ if(e.target.dataset.c=="role"){const v=e.target.value;S.role=v;
+  if(v=="guest"){S.user=null;S.pulled={n:false,p:false,b:false}}
+  else{S.user=S.user||{name:"Neema",full:v=="student"?"Neema Joseph":v=="lecturer"?LECT[1]:roleName(),email:"user@example.com",ctx:{uni:"UDOM",col:"CIVE",prog:"IS",year:2,sem:1}};S.user.full=v=="student"?"Neema Joseph":v=="lecturer"?LECT[1]:roleName();S.user.name=v=="student"?"Neema":S.user.full.replace(/^(Dr|Mr|Ms)\. /,"")}
+  S.files=null;S.ctx=v=="student"?{...S.user.ctx}:null;S.pin=null;
+  if(isStaff()){S.view="w";S.stack=[{s:v=="lecturer"?"up":"work"}]}else S.stack=[{s:"cat"}];return R()}
+ if(e.target.dataset.a=="regSel"){const g=id=>document.getElementById(id).value;S.reg={uni:g("uni"),col:g("col"),prog:g("prog"),year:+g("year"),sem:+g("sem")};R()}
+});
+document.addEventListener("input",e=>{
+ if(e.target.id=="q"){S.q=e.target.value;S.sres=true;const sr=document.getElementById("sres");if(sr)sr.innerHTML=resultsHTML()}
+ if(e.target.id=="ta"){e.target.style.height="auto";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px"}
+});
+document.addEventListener("keydown",e=>{
+ if(e.target.id=="ta"&&e.key=="Enter"&&!e.shiftKey){e.preventDefault();A.send()}
+ if(e.target.id=="q"&&e.key=="Enter"){const c=C.find(x=>(x.code+" "+x.name).toLowerCase().includes(S.q.trim().toLowerCase()));if(c)A.pickCourse({code:c.code})}
+ if(e.key=="Escape"&&S.overlay){S.overlay=null;R()}
+});
+document.addEventListener("focusin",e=>{if(e.target.id=="q"&&S.q){S.sres=true;const sr=document.getElementById("sres");if(sr)sr.innerHTML=resultsHTML()}});
+document.addEventListener("mousedown",e=>{if(!e.target.closest(".search")&&S.sres){S.sres=false;const sr=document.getElementById("sres");if(sr)sr.innerHTML=""}});
+window.A=A;
+R();setTimeout(()=>{if(cur().s=="splash"){S.stack=[{s:"cat"}];R()}},1300);
+}
+</script>
+<style>
+/* ===== chart palette (validated: light vs #D5DCD8, dark vs #1D2523) ===== */
+.app{--s1:#00897B;--s2:#B8860B;--s3:#2D6FD0;--s4:#C24A2C}
+.app.dark{--s1:#2FAE9A;--s2:#C28E1C;--s3:#6F9DF0;--s4:#E07A5A}
+/* ===== catalogue: small 4-column cards ===== */
+.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:6px 12px 24px}
+.w .grid{grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:14px;padding:12px 32px 32px}
+.card{padding:4px 4px 7px;border-radius:12px;gap:0}
+.thumb{position:relative;aspect-ratio:3/4;border-radius:9px;overflow:hidden;display:grid;place-items:center}
+.t-notes .thumb{background:color-mix(in srgb,var(--lnotes) 16%,var(--panel2))}
+.t-past .thumb{background:color-mix(in srgb,var(--lpast) 16%,var(--panel2))}
+.fi{width:58%;height:auto}
+.bk{position:absolute;inset:0;padding:9% 10%;display:flex;flex-direction:column;color:#F6EFE2;font-family:'Source Serif 4',Georgia,serif}
+.bk .bt1{font-weight:600;font-size:8.5px;line-height:1.15}
+.bk .ba{margin-top:auto;font-family:Inter;font-size:6.5px;font-weight:600;letter-spacing:.3px;opacity:.85}
+.bk .bs{position:absolute;right:-14%;bottom:18%;width:62%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.12)}
+.bk .bl{width:30%;height:2px;background:rgba(255,255,255,.55);margin:6% 0}
+.w .bk .bt1{font-size:13px}.w .bk .ba{font-size:9px}
+.lk{position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:var(--bg);color:var(--text);display:grid;place-items:center}
+.lk .ms{font-size:13px}
+.cd{padding:6px 2px 0}
+.cd .k{font-family:'Plus Jakarta Sans';font-weight:800;font-size:11px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd .n{font-size:9.5px;font-weight:600;line-height:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:24px;margin-top:1px}
+.cd .d{display:flex;align-items:center;gap:3px;margin-top:3px;font-size:8px;letter-spacing:-.1px;font-weight:700;white-space:nowrap;overflow:hidden}
+.t-notes .cd .d{color:var(--lnotes)}.t-past .cd .d{color:var(--lpast)}.t-book .cd .d{color:var(--lbook)}
+.cd .d i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.cd .d span{color:var(--muted);font-weight:600}
+.w .cd .k{font-size:14px;line-height:18px}.w .cd .n{font-size:12.5px;line-height:16px;min-height:32px}.w .cd .d{font-size:11px}
+.copn{position:absolute;inset:0;background:var(--scrim);display:grid;place-items:center}
+/* ===== staff consoles ===== */
+.dash{padding:4px 24px 32px}
+.dh{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:6px 0 16px}
+.dh .bc{font-size:12px;font-weight:600;color:var(--muted)}
+.dha{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dg{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c9{grid-column:span 9}.c12{grid-column:span 12}.c2{grid-column:span 2}
+.pn{background:var(--panel);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.pn h3{font-family:'Plus Jakarta Sans';font-size:14.5px;font-weight:700;margin:0;display:flex;align-items:center;gap:8px}
+.pn h3 .sp{flex:1}
+.pn .sub{font-size:12px;color:var(--muted);margin-top:-6px}
+.kp{background:var(--panel);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.kp .lb{font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px}
+.kp .lb .ms{font-size:17px}
+.kp .v{font-family:'Plus Jakarta Sans';font-weight:800;font-size:26px;line-height:32px;letter-spacing:-.4px}
+.kp .dl{font-size:11.5px;font-weight:600;display:flex;align-items:center;gap:3px}
+.kp .dl .ms{font-size:15px}
+.kp svg{margin-top:4px}
+.seg2{display:inline-flex;background:var(--panel);border-radius:999px;padding:3px}
+.seg2 button{height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--muted)}
+.seg2 button.on{background:var(--tonal);color:var(--ontonal)}
+.live{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:999px;background:var(--panel);font-size:12.5px;font-weight:700}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:bl 1.6s infinite}
+.live.off i{background:var(--muted);animation:none}
+.st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;white-space:nowrap}
+.st .ms{font-size:16px}
+.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}.st.err{color:var(--err)}.st.info{color:var(--info)}.st.mu{color:var(--muted)}
+.pn .tbl{margin:0}.pn .tr{background:var(--panel2);padding:10px 12px;font-size:12.8px}.pn .tr.th{background:transparent;padding:2px 12px 0;font-size:11.5px}
+.li{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:12px;padding:9px 12px;font-size:12.8px}
+.li .gr{flex:1;min-width:0}.li .gr b{display:block;font-size:13px}.li .gr span{color:var(--muted);font-size:11.5px}
+.hb{display:grid;grid-template-columns:minmax(70px,auto) 1fr auto;gap:6px 10px;align-items:center;font-size:12px}
+.hb .tk{height:10px;border-radius:5px;background:var(--panel2);overflow:hidden}.hb .tk i{display:block;height:100%;border-radius:5px}
+.hb .vv{font-weight:700;font-variant-numeric:tabular-nums}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;font-weight:600;color:var(--muted)}
+.lg span{display:inline-flex;align-items:center;gap:6px}.lg i{width:10px;height:10px;border-radius:3px}
+.sv{display:block;width:100%;height:auto;overflow:visible}
+.sv text{font:600 10px Inter,sans-serif;fill:var(--muted)}
+.sv .vl{fill:var(--text);font-weight:700;font-size:10.5px}
+.ht{display:grid;gap:2px;font-size:10.5px}
+.ht .c{border-radius:3px;height:22px;display:grid;place-items:center;font-weight:700}
+.ht .rl{font-weight:600;color:var(--muted);display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:6px}
+.ut{display:flex;gap:2px;align-items:flex-end;height:30px}.ut i{flex:1;height:100%;border-radius:2px}
+.logs{font:12px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg);border-radius:12px;padding:10px 12px;max-height:260px;overflow:hidden}
+.logs div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logs .t{color:var(--muted)}.logs .I{color:var(--info)}.logs .W{color:var(--warn)}.logs .E{color:var(--err)}
+.flow{display:flex;gap:6px;align-items:stretch}
+.flow .stg{flex:1;background:var(--panel2);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.flow .stg b{font-family:'Plus Jakarta Sans';font-size:20px}
+.flow .stg span{font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.25}
+.flow .ar{display:grid;place-items:center;color:var(--muted)}
+.tg{width:40px;height:24px;border-radius:999px;background:var(--panel2);position:relative;flex:none;display:inline-block;vertical-align:middle}
+.tg::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:left .15s}
+.tg.on{background:var(--pri)}.tg.on::after{left:19px;background:var(--onpri)}
+.tg.lock{opacity:.5;cursor:not-allowed}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border-radius:14px;padding:12px 14px;font-size:12.8px}
+.note .ms{color:var(--info)}
+.mx{display:grid;gap:2px;font-size:11.5px}
+.mx>span{background:var(--panel2);padding:7px 6px;display:grid;place-items:center;text-align:center}
+.mx>span.h{background:transparent;font-weight:700;color:var(--muted)}
+.mx>span.r{place-items:center start;font-weight:600;text-align:left}
+.mx .ms{font-size:17px}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}
+.fchips .chip{height:32px;font-size:12px}
+.sinp{height:38px;border-radius:999px;background:var(--panel2);border:0;padding:0 14px;font-size:13px;outline:0;min-width:220px}
+.mini{height:32px!important;padding:0 12px!important;font-size:12.5px!important}
+.tree{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.tree .nd{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:10px;padding:8px 10px}
+.tree .nd b{flex:1}
+.tip{position:fixed;z-index:99;pointer-events:none;background:#172221;color:#E2ECEA;border-radius:10px;padding:8px 10px;font:600 12px/1.45 Inter,sans-serif;max-width:260px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.tip b{color:#5FD0BE}
+.bdg{display:inline-flex;align-items:center;gap:4px;border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;background:var(--panel2)}
+.stp{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:700;flex-wrap:wrap}
+.stp span{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border-radius:999px;padding:6px 10px}
+.stp span.on{background:var(--tonal);color:var(--ontonal)}
+.ga{display:flex;flex-direction:column;align-items:center;gap:0}
+.ga .gv{font-family:'Plus Jakarta Sans';font-weight:800;font-size:18px;margin-top:-30px}
+.ga .gl{font-size:11.5px;font-weight:600;color:var(--muted)}
+</style>
+<div id="tip" class="tip" style="display:none"></div>
+<script>
+{
+/* ================= CATALOGUE CARDS ================= */
+const BOOKS={"CP 2103":["Data Structures and Algorithms in Practice","R. MOLLEL",172],"CP 2105":["Practical Java Programming","H. NDEGE",210],"BT 2103":["Statistics for Business Decisions","L. MRISHO",28],"CP 111":["Programming Fundamentals","D. SHAYO",150],"TN 1111":["Discrete Structures for Computing","P. MASSAWE",250],"IM 1101":["Information Systems: Concepts and Cases","F. KOMBA",195],"IS 2201":["Database Systems Essentials","E. KIWELU",12]};
+const hsh=s=>[...s].reduce((a,c)=>a+c.charCodeAt(0),0);
+window.fmtOf=it=>it.t=="b"?"PDF":it.t=="n"?["PPTX","PDF","DOCX"][hsh(it.c.code)%3]:["PDF","DOCX"][hsh(it.c.code)%2];
+const FCOL={PDF:"#B3261E",DOCX:"#2B5FB4",PPTX:"#C4512A"};
+window.fileIcon=f=>`<svg class="fi" viewBox="0 0 48 58" aria-hidden="true"><path d="M6 1h26l15 15v37a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V5a4 4 0 0 1 4-4z" style="fill:var(--bg)"/><path d="M32 1v11a4 4 0 0 0 4 4h11z" style="fill:var(--panel2)"/><rect x="9" y="24" width="24" height="3" rx="1.5" style="fill:var(--panel2)"/><rect x="9" y="30" width="30" height="3" rx="1.5" style="fill:var(--panel2)"/><rect x="0" y="39" width="${f.length*7+10}" height="13" rx="3" fill="${FCOL[f]}"/><text x="${(f.length*7+10)/2}" y="48.6" text-anchor="middle" fill="#fff" style="font:800 8.5px Inter,sans-serif;letter-spacing:.3px">${f}</text></svg>`;
+window.cardHTML=function(it){
+ const T=TYPES[it.t],c=it.c,lockd=!signed()&&it.t=="b",op=S.opening==c.code&&it===window._firstOpen,f=fmtOf(it);
+ let th;
+ if(it.t=="b"){const b=BOOKS[c.code]||[c.name,"T-PAPER",180];th=`<div class="bk" style="background:hsl(${b[2]} 38% 26%)"><span class="bs"></span><div class="bt1">${esc(b[0])}</div><span class="bl"></span><div class="ba">${b[1]}</div></div>`}
+ else th=fileIcon(f);
+ const lab=it.t=="n"?"Notes":it.t=="p"?"Past paper":"Textbook";
+ return `<button class="card ${T.cls}" data-a="card" data-id="${it.id}" aria-label="${esc(c.code+" "+c.name+", "+T.lab+", "+f+", "+it.pg+" pages")}">
+ <div class="thumb">${th}${lockd?`<span class="lk" title="Sign in to open">${I("lock")}</span>`:""}${op?`<div class="copn"><span class="spin"></span></div>`:""}</div>
+ <div class="cd"><div class="k">${c.code}</div><div class="n">${esc(c.name)}</div><div class="d"><i></i>${lab}<span>${it.pg}p</span></div></div></button>`;
+};
+
+/* ================= CHART KIT ================= */
+const nice=m=>{if(m<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(m))),r=m/p;return (r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10)*p};
+const fm=(v,u="")=>(Math.abs(v)>=1000?(v/1000).toFixed(v>=10000?0:1)+"k":(+v.toFixed(v%1?1:0)).toLocaleString())+u;
+const ea=s=>String(s).replace(/"/g,"&quot;");
+const K=window.K={};
+K.line=o=>{const W=o.w||640,H=o.h||200,pl=38,pr=o.endLab===false?10:46,pt=12,pb=22,n=o.s[0].v.length;
+ const all=o.s.flatMap(s=>s.v).concat(o.thr?[o.thr.v]:[]);const mn=o.min||0,mx=o.max||mn+nice((Math.max(...all)*1.04-mn)/4)*4;
+ const X=i=>pl+i*(W-pl-pr)/(n-1),Y=v=>pt+(1-(v-mn)/(mx-mn))*(H-pt-pb);
+ let g="";for(let k=0;k<=4;k++){const v=mn+k*(mx-mn)/4,y=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" style="stroke:var(--panel2);stroke-width:1"/><text x="${pl-6}" y="${y+3}" text-anchor="end">${fm(v,o.u||"")}</text>`}
+ const st=Math.ceil(n/(o.xt||6));(o.x||[]).forEach((l,i)=>{if(i%st==0||i==n-1&&n%st==1)g+=`<text x="${X(i)}" y="${H-6}" text-anchor="middle">${l}</text>`});
+ if(o.thr){const y=Y(o.thr.v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" style="stroke:var(--err);stroke-width:1.5;stroke-dasharray:4 4"/><text x="${W-pr}" y="${y-5}" text-anchor="end" style="fill:var(--err)">${o.thr.l}</text>`}
+ o.s.forEach(s=>{const d=s.v.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("");
+  if(o.area&&o.s.length==1)g+=`<path d="${d}L${X(n-1)} ${Y(mn)}L${X(0)} ${Y(mn)}Z" style="fill:${s.c};opacity:.16"/>`;
+  g+=`<path d="${d}" style="fill:none;stroke:${s.c};stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>`;
+  const lv=s.v[n-1];g+=`<circle cx="${X(n-1)}" cy="${Y(lv)}" r="4" style="fill:${s.c};stroke:var(--panel);stroke-width:2"/>`;
+  if(o.endLab!==false)g+=`<text class="vl" x="${X(n-1)+8}" y="${Y(lv)+4}">${fm(lv,o.u||"")}</text>`});
+ const sw=(W-pl-pr)/(n-1);for(let i=0;i<n;i++)g+=`<rect x="${X(i)-sw/2}" y="${pt}" width="${sw}" height="${H-pt-pb}" fill="transparent" data-tip="${ea("<b>"+((o.x||[])[i]||"")+"</b><br>"+o.s.map(s=>s.n+": "+fm(s.v[i],o.u||"")).join("<br>"))}"/>`;
+ return `<svg class="sv" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ea(o.al||o.s.map(s=>s.n).join(", "))}">${g}</svg>`};
+K.bars=o=>{const W=o.w||640,H=o.h||190,pl=34,pr=6,pt=16,pb=24,n=o.d.length,mx=o.max||nice(Math.max(...o.d.map(d=>d.v))*1.04/4)*4;
+ const bw=(W-pl-pr)/n,w=Math.min(28,bw*.62),Y=v=>pt+(1-v/mx)*(H-pt-pb);let g="";
+ for(let k=0;k<=4;k++){const v=k*mx/4,y=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" style="stroke:var(--panel2)"/><text x="${pl-6}" y="${y+3}" text-anchor="end">${fm(v)}</text>`}
+ const top=Math.max(...o.d.map(d=>d.v));
+ o.d.forEach((d,i)=>{const x=pl+i*bw+(bw-w)/2,y=Y(d.v),h=Y(0)-y,r=Math.min(4,h);
+  g+=`<path d="M${x} ${Y(0)}V${y+r}Q${x} ${y} ${x+r} ${y}H${x+w-r}Q${x+w} ${y} ${x+w} ${y+r}V${Y(0)}Z" style="fill:${d.c||o.c||"var(--s1)"}"/>`;
+  if(d.v==top||o.vals)g+=`<text class="vl" x="${x+w/2}" y="${y-5}" text-anchor="middle">${fm(d.v,o.u||"")}</text>`;
+  if(!o.xs||i%o.xs==0)g+=`<text x="${x+w/2}" y="${H-7}" text-anchor="middle">${d.l}</text>`;
+  g+=`<rect x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pt-pb}" fill="transparent" data-tip="${ea("<b>"+(d.t||d.l)+"</b><br>"+fm(d.v,o.u||"")+(o.unit?" "+o.unit:""))}"/>`});
+ return `<svg class="sv" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ea(o.al||"Bar chart")}">${g}</svg>`};
+K.sbars=o=>{/* stacked columns, 2px gaps */const W=o.w||640,H=o.h||190,pl=34,pr=6,pt=12,pb=24,n=o.x.length,tot=o.x.map((_,i)=>o.s.reduce((a,s)=>a+s.v[i],0)),mx=nice(Math.max(...tot)*1.04/4)*4;
+ const bw=(W-pl-pr)/n,w=Math.min(26,bw*.62),Y=v=>pt+(1-v/mx)*(H-pt-pb);let g="";
+ for(let k=0;k<=4;k++){const v=k*mx/4,y=Y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" style="stroke:var(--panel2)"/><text x="${pl-6}" y="${y+3}" text-anchor="end">${fm(v)}</text>`}
+ o.x.forEach((l,i)=>{let acc=0;const x=pl+i*bw+(bw-w)/2;o.s.forEach((s,k)=>{const v=s.v[i];if(!v)return;const y1=Y(acc),y2=Y(acc+v)+(k?0:0);const last=k==o.s.length-1||o.s.slice(k+1).every(z=>!z.v[i]);
+   const h=Math.max(0,y1-y2-2);if(last){const r=Math.min(4,h);g+=`<path d="M${x} ${y1}V${y1-h+r}Q${x} ${y1-h} ${x+r} ${y1-h}H${x+w-r}Q${x+w} ${y1-h} ${x+w} ${y1-h+r}V${y1}Z" style="fill:${s.c}"/>`}else g+=`<rect x="${x}" y="${y1-h}" width="${w}" height="${h}" style="fill:${s.c}"/>`;acc+=v});
+  if(!o.xs||i%o.xs==0)g+=`<text x="${x+w/2}" y="${H-7}" text-anchor="middle">${l}</text>`;
+  g+=`<rect x="${pl+i*bw}" y="${pt}" width="${bw}" height="${H-pt-pb}" fill="transparent" data-tip="${ea("<b>"+l+"</b><br>"+o.s.map(s=>s.n+": "+fm(s.v[i])).join("<br>")+"<br>Total: "+fm(tot[i]))}"/>`});
+ return `<svg class="sv" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ea(o.al||"Stacked columns")}">${g}</svg>`};
+K.donut=(parts,ctr,sub)=>{const R=52,C=2*Math.PI*R,t=parts.reduce((a,p)=>a+p.v,0);let off=0,g="";
+ parts.forEach(p=>{const L=Math.max(0,p.v/t*C-3);g+=`<circle cx="70" cy="70" r="${R}" style="fill:none;stroke:${p.c};stroke-width:16" stroke-dasharray="${L} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 70 70)" data-tip="${ea("<b>"+p.l+"</b><br>"+fm(p.v)+" · "+Math.round(p.v/t*100)+"%")}"/>`;off+=p.v/t*C});
+ return `<div style="display:flex;align-items:center;gap:16px"><svg viewBox="0 0 140 140" style="width:132px;flex:none" role="img" aria-label="Share by group">${g}<text x="70" y="72" text-anchor="middle" style="font:800 20px 'Plus Jakarta Sans';fill:var(--text)">${ctr}</text><text x="70" y="88" text-anchor="middle" style="font:600 10px Inter;fill:var(--muted)">${sub||""}</text></svg>
+ <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;flex:1">${parts.map(p=>`<div style="display:flex;align-items:center;gap:8px"><i style="width:10px;height:10px;border-radius:3px;background:${p.c};flex:none"></i><span style="flex:1">${p.l}</span><b>${fm(p.v)}</b><span class="mu" style="width:34px;text-align:right">${Math.round(p.v/t*100)}%</span></div>`).join("")}</div></div>`};
+K.spark=(v,c,w=120,h=30)=>{const mx=Math.max(...v),mn=Math.min(...v),X=i=>i*(w-4)/(v.length-1)+2,Y=x=>h-3-(x-mn)/((mx-mn)||1)*(h-6);
+ return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:${w}px;height:${h}px" aria-hidden="true"><path d="${v.map((x,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(x).toFixed(1)).join("")}" style="fill:none;stroke:${c||"var(--s1)"};stroke-width:2;stroke-linecap:round;stroke-linejoin:round"/><circle cx="${X(v.length-1)}" cy="${Y(v[v.length-1])}" r="3" style="fill:${c||"var(--s1)"}"/></svg>`};
+K.gauge=(p,lab,warnAt=70,errAt=85,suf="%")=>{const a=Math.PI*Math.min(p,100)/100,R=46,x=60-R*Math.cos(a),y=60-R*Math.sin(a),col=p>=errAt?"var(--err)":p>=warnAt?"var(--warn)":"var(--ok)",sk=p>=errAt?"err":p>=warnAt?"warn":"ok";
+ return `<div class="ga" data-tip="${ea("<b>"+lab+"</b><br>"+p.toFixed(0)+suf+" · "+(sk=="ok"?"Normal":sk=="warn"?"Watch":"Above scaling trigger"))}"><svg viewBox="0 0 120 66" style="width:120px"><path d="M14 60A46 46 0 0 1 106 60" style="fill:none;stroke:var(--panel2);stroke-width:10;stroke-linecap:round"/><path d="M14 60A46 46 0 ${a>Math.PI?1:0} 1 ${x.toFixed(1)} ${y.toFixed(1)}" style="fill:none;stroke:${col};stroke-width:10;stroke-linecap:round"/></svg><div class="gv">${p.toFixed(0)}${suf}</div><div class="gl">${lab}</div></div>`};
+K.hb=(rows,c,u="")=>{const mx=Math.max(...rows.map(r=>r[1]))||1;return `<div class="hb">${rows.map(r=>`<span style="font-weight:600">${r[0]}</span><span class="tk" data-tip="${ea("<b>"+r[0]+"</b><br>"+fm(r[1],u))}"><i style="width:${r[1]/mx*100}%;background:${r[2]||c||"var(--s1)"}"></i></span><span class="vv">${fm(r[1],u)}</span>`).join("")}</div>`};
+K.heat=(rl,cl,m,fmt)=>`<div class="ht" style="grid-template-columns:minmax(70px,auto) repeat(${cl.length},minmax(0,1fr))"><span></span>${cl.map(c=>`<span class="rl" style="justify-content:center">${c}</span>`).join("")}${rl.map((r,i)=>`<span class="rl">${r}</span>`+m[i].map((v,j)=>`<span class="c" style="background:color-mix(in srgb,var(--s1) ${Math.round(8+v*82)}%,var(--panel2));color:${v>.55?"var(--onpri)":"var(--text)"}" data-tip="${ea("<b>"+r+" · "+cl[j]+"</b><br>"+(fmt?fmt(v):Math.round(v*100)+"%"))}">${fmt&&fmt.short?fmt.short(v):""}</span>`).join("")).join("")}</div>`;
+K.leg=items=>`<div class="lg">${items.map(([l,c])=>`<span><i style="background:${c}"></i>${l}</span>`).join("")}</div>`;
+K.stack=(parts)=>{const t=parts.reduce((a,p)=>a+p.v,0);return `<div style="display:flex;gap:2px;height:12px">${parts.map((p,i)=>`<i style="flex:${p.v/t};background:${p.c};border-radius:${i==0?"6px 0 0 6px":i==parts.length-1?"0 6px 6px 0":"0"}" data-tip="${ea("<b>"+p.l+"</b><br>"+fm(p.v)+" · "+Math.round(p.v/t*100)+"%")}"></i>`).join("")}</div>`};
+
+/* ================= DATA ================= */
+let sd=11;const r=()=>(sd=(sd*9301+49297)%233280)/233280;
+const ser=(n,b,a,tr=0,s=3)=>{sd=s;return Array.from({length:n},(_,i)=>Math.max(0,b+tr*i+(r()-.5)*2*a+Math.sin(i/2.3)*a*.6))};
+const DAYS=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const lab=n=>{const g=S.rng||"7d";if(g=="24h")return Array.from({length:n},(_,i)=>String((i)%24).padStart(2,"0")+":00");if(g=="7d")return Array.from({length:n},(_,i)=>DAYS[i%7]);return Array.from({length:n},(_,i)=>"D"+(i+1))};
+const NR=()=>({"24h":24,"7d":7,"30d":30})[S.rng||"7d"];
+const TEAM=[["Asha Mbwana","Cloud Computing and Deployment Lead","Tala Base host, backups"],["Baraka Seif","Software Development Lead","API, upload pipeline"],["Daudi Kimaro","AI and Data Science Lead","Kibonde retrieval, evaluation"],["Rehema Juma","Security Team Lead","Access control, audit"],["Juma Pallangyo","Mobile Developer","Flutter client, offline"],["Zawadi Ngowi","Web Developer","Next.js portal"],["Omari Lema","QA and Testing","UAT, regression"],["Faraja Mrisho","Data Engineer","Ingestion, quality checks"],["Gift Massawe","UI/UX Designer","Screens, design system"],["Hawa Swai","Database Administrator","PostgreSQL, migrations"],["Kelvin Shirima","On-call Engineer","Monitoring, incidents"]];
+const live=window.LV={rpm:ser(40,180,40,1,5),p95:ser(40,310,60,0,6),err:ser(40,.4,.3,0,7),cpu:38,mem:61,disk:47,db:22,ses:612,q:4,ai:9,logs:[],t:0};
+const SRV=["api","worker","scanner","kibonde","auth","storage","search"];
+const MSG={I:["GET /courses/CP2103/materials 200 41ms","POST /auth/google 200 182ms","GET /materials/{id}/url 200 23ms","upload complete: Lecture 6 Generics.pptx (CP 2105)","scan clean: Past paper 2024-25.pdf","kibonde answer validated, 3 sources","refresh token rotated","index job done: CP 2103 Lecture 4","GET /me 200 12ms","backup increment uploaded (15 min)"],W:["retrieval empty: CP 2101 query","slow query 612ms on materials_search","rate limit: 5 failed sign-ins, delay 30s","upload retry: network reset"],E:["scan outage: retrying in 30s","object storage timeout 5000ms"]};
+const now=()=>{const d=new Date();return d.toTimeString().slice(0,8)};
+const logLine=()=>{const x=r(),lv=x<.08?"E":x<.25?"W":"I";const m=MSG[lv][Math.floor(r()*MSG[lv].length)];return {t:now(),lv,s:SRV[Math.floor(r()*SRV.length)],m}};
+for(let i=0;i<14;i++)live.logs.push(logLine());
+
+/* ================= HELPERS ================= */
+const st=(k,l)=>`<span class="st ${k}">${I({ok:"check_circle",warn:"warning",err:"error",info:"info",mu:"pause_circle"}[k])}${l}</span>`;
+window.stx=st;
+const kp=(ic,l,v,d,dk,sp,cls="c3")=>`<div class="kp ${cls}"><div class="lb">${I(ic)}${l}</div><div class="v">${v}</div>${d?`<div class="dl" style="color:var(--${dk||"ok"})">${I(/^-/.test(d)?"trending_down":/^\+/.test(d)?"trending_up":dk=="err"?"error":dk=="mu"?"trending_flat":"trending_up")}${d}</div>`:""}${sp||""}</div>`;
+const pn=(cls,title,body,o={})=>`<section class="pn ${cls}"><h3>${o.ic?I(o.ic):""}${title}<span class="sp"></span>${o.r||""}</h3>${o.sub?`<div class="sub">${o.sub}</div>`:""}${body}</section>`;
+const LIVEF={};const LW=(k,html)=>`<div data-live="${k}">${html}</div>`;
+const tb=(cols,heads,rows)=>`<div class="tbl"><div class="tr th" style="grid-template-columns:${cols}">${heads.map(h=>`<span>${h}</span>`).join("")}</div>${rows.map(r=>`<div class="tr" style="grid-template-columns:${cols}">${r.map(x=>`<span>${x}</span>`).join("")}</div>`).join("")}</div>`;
+const rng=()=>`<span class="seg2">${["24h","7d","30d"].map(g=>`<button class="${(S.rng||"7d")==g?"on":""}" data-a="rng" data-g="${g}">${g=="24h"?"24 hours":g=="7d"?"7 days":"30 days"}</button>`).join("")}</span>`;
+const liveB=()=>`<button class="live ${S.livePause?"off":""}" data-a="livePause" aria-label="Pause live updates">${S.livePause?I("play_arrow"):"<i></i>"}${S.livePause?"Paused":"Live"}</button>`;
+const repB=()=>`<button class="btn bt" data-a="report">${I("summarize")}Generate report</button>`;
+const hdr=(t,s,o={})=>`<div class="dh"><div><div class="bc">${roleName()} workspace</div><h2 class="h1">${t}</h2>${s?`<div class="mu sm" style="margin-top:2px">${s}</div>`:""}</div><div class="dha">${o.extra||""}${o.live?liveB():""}${o.rng!==false?rng():""}${o.rep!==false?repB():""}</div></div>`;
+const btn=(l,a,ic,k="bn",x="")=>`<button class="btn ${k} mini" data-a="${a}" ${x}>${ic?I(ic):""}${l}</button>`;
+const S1="var(--s1)",S2="var(--s2)",S3="var(--s3)",S4="var(--s4)";
+
+/* ===== live widgets ===== */
+LIVEF.rpm=()=>K.line({s:[{n:"Web",v:live.rpm.map(v=>v*.38),c:S3},{n:"Mobile",v:live.rpm.map(v=>v*.62),c:S1}],x:live.rpm.map((_,i)=>"-"+(39-i)*2+"s"),u:"",h:210,al:"Requests per minute by surface"})+K.leg([["Mobile app",S1],["Web portal",S3]]);
+LIVEF.p95=()=>K.line({s:[{n:"p95 latency",v:live.p95,c:S1}],x:live.p95.map((_,i)=>"-"+(39-i)*2+"s"),u:"ms",h:170,area:1,thr:{v:800,l:"Alert level 800 ms"},al:"API p95 latency"});
+LIVEF.err=()=>K.line({s:[{n:"Error rate",v:live.err,c:S4}],x:live.err.map((_,i)=>"-"+(39-i)*2+"s"),u:"%",h:170,max:4,thr:{v:2,l:"Alert level 2%"},al:"API error rate"});
+LIVEF.host=()=>`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${K.gauge(live.cpu,"CPU")}${K.gauge(live.mem,"Memory")}${K.gauge(live.disk,"Disk")}${K.gauge(live.db/1,"DB connections",60,80,"")}</div>`;
+LIVEF.kpis=()=>`<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px">${[["group","Active sessions",fm(live.ses)],["speed","p95 latency",Math.round(live.p95.at(-1))+" ms"],["report","Error rate",live.err.at(-1).toFixed(2)+"%"],["pending_actions","Upload queue",live.q],["auto_awesome","Kibonde questions / min",live.ai]].map(([i,l,v])=>`<div class="kp"><div class="lb">${I(i)}${l}</div><div class="v">${v}</div></div>`).join("")}</div>`;
+LIVEF.logs=()=>`<div class="logs" aria-live="off">${live.logs.filter(l=>!S.logLv||S.logLv=="all"||l.lv==S.logLv).slice(-14).map(l=>`<div><span class="t">${l.t}</span> <span class="${l.lv}">${{I:"INFO ",W:"WARN ",E:"ERROR"}[l.lv]}</span> <span class="t">[${l.s}]</span> ${esc(l.m)}</div>`).join("")}</div>`;
+LIVEF.ses=()=>`<div class="v" style="font-family:'Plus Jakarta Sans';font-weight:800;font-size:26px">${fm(live.ses)}</div>`;
+LIVEF.queue=()=>{const s=[["Received",12+live.q],["Validation",live.q],["Malware scan",Math.max(0,live.q-1)],["Text extraction",3],["Quality check",2],["Chunk and embed",live.q%3+1],["Indexed today",148+live.t%9]];return `<div class="flow">${s.map((x,i)=>`<div class="stg"><b>${x[1]}</b><span>${x[0]}</span></div>${i<s.length-1?`<div class="ar">${I("chevron_right")}</div>`:""}`).join("")}</div>`};
+LIVEF.lastUp=()=>`<span class="mu sm">Updated ${now()}</span>`;
+function tick(){if(S.livePause)return;live.t++;
+ const sh=(a,v)=>{a.shift();a.push(v)};
+ sh(live.rpm,Math.max(60,live.rpm.at(-1)+(Math.random()-.48)*30));sh(live.p95,Math.max(150,Math.min(900,live.p95.at(-1)+(Math.random()-.5)*60)));sh(live.err,Math.max(0,Math.min(2.6,live.err.at(-1)+(Math.random()-.5)*.25)));
+ live.cpu=Math.max(12,Math.min(92,live.cpu+(Math.random()-.5)*8));live.mem=Math.max(40,Math.min(88,live.mem+(Math.random()-.5)*3));live.db=Math.max(8,Math.min(70,live.db+(Math.random()-.5)*6));
+ live.ses=Math.max(300,Math.round(live.ses+(Math.random()-.45)*18));live.q=Math.max(0,Math.min(14,live.q+Math.round((Math.random()-.5)*3)));live.ai=Math.max(1,Math.min(30,live.ai+Math.round((Math.random()-.5)*4)));
+ live.logs.push(logLine());if(live.logs.length>60)live.logs.shift();
+ if(cur().s!="work")return;document.querySelectorAll("[data-live]").forEach(el=>{const f=LIVEF[el.dataset.live];if(f)el.innerHTML=f()})}
+setInterval(tick,2000);
+
+/* ================= STATE ================= */
+S.rng="7d";S.wp={};S.logLv="all";S.accF="all";S.audF="all";
+S.alerts=[{id:1,sev:"warn",t:"Upload queue wait above 5 minutes",o:"On-call",rb:"RB-08",ack:false,ago:"6 min"},{id:2,sev:"err",t:"Malware scanner outage, uploads held",o:"Software Development Lead",rb:"RB-08",ack:false,ago:"14 min"},{id:3,sev:"info",t:"New semester structure pending (Semester 2)",o:"System Administrator",rb:"MT-01",ack:false,ago:"1 h"},{id:4,sev:"warn",t:"Kibonde cost at 74% of daily budget",o:"AI Manager",rb:"MA-05",ack:true,ago:"2 h"}];
+S.accts=[["Dr. A. Mushi","Lecturer","CP 2103","active",1,"8 min ago"],["Mr. J. Mwakalinga","Lecturer","CP 2105, CP 215, CP 311","active",1,"2 h ago"],["Ms. R. Swai","Lecturer","CP 2102, IT 1102","active",0,"yesterday"],["Lecturer Manager 1","Lecturer Manager","CP 2101, CN 211","active",1,"20 min ago"],["Study Material Manager","Study Material Manager","All courses (catalogue)","active",1,"5 min ago"],["User Manager","User Manager","Users, feedback","active",1,"1 h ago"],["AI Manager","AI Manager","Kibonde beta courses","active",1,"just now"],["Asha Mbwana","T-PAPER Team","Cloud, deployment","active",1,"just now"],["Baraka Seif","T-PAPER Team","API, upload pipeline","active",1,"12 min ago"],["Dr. P. Kimaro","Lecturer","CN 211, TN 1111","pending",0,"activation sent"],["Mr. H. Lyimo","Lecturer","CP 2101","suspended",0,"3 weeks ago"]].map(([n,ro,sc,s,mfa,la],i)=>({id:i,n,ro,sc,s,mfa,la}));
+S.grants=[{id:1,g:"Suspend student accounts",to:"User Manager",sc:"All students",ex:"End of semester",by:"System Administrator"},{id:2,g:"Manage AI promotions and offers",to:"AI Manager",sc:"Kibonde beta",ex:"No expiry",by:"System Administrator"},{id:3,g:"Read audit events",to:"Rehema Juma (T-PAPER Team)",sc:"Security events",ex:"30 days",by:"System Administrator"},{id:4,g:"Restart workers",to:"Kelvin Shirima (T-PAPER Team)",sc:"Production workers",ex:"Hypercare",by:"System Administrator"}];
+S.fb=[{id:1,c:"CP 2103",q:"What is the difference between a stack and a queue?",rs:"Wrong course",d:"Today 10:42",s:"new"},{id:2,c:"CP 2105",q:"Explain method overriding with an example",rs:"No source",d:"Today 09:15",s:"new"},{id:3,c:"CN 211",q:"Which layer does TCP belong to?",rs:"Wrong",d:"Yesterday",s:"new"},{id:4,c:"CP 2101",q:"How do I change file permissions?",rs:"Other",d:"Yesterday",s:"rev",cause:"Retrieval fix"},{id:5,c:"CP 2102",q:"Summarise Lecture 3",rs:"No source",d:"2 days ago",s:"rev",cause:"Content fix"}];
+S.inc=[{id:"INC-014",sev:"err",t:"Malware scanner outage",rb:"RB-08",own:"Baraka Seif",st:"open",ago:"14 min"},{id:"INC-013",sev:"warn",t:"Slow search queries during exam week",rb:"RB-08",own:"Hawa Swai",st:"ack",ago:"3 h"},{id:"INC-012",sev:"warn",t:"Power cut, UPS on battery 11 min",rb:"RB-05",own:"Asha Mbwana",st:"resolved",ago:"2 days"},{id:"INC-011",sev:"info",t:"Google sign-in errors for 4 minutes",rb:"RB-09",own:"Rehema Juma",st:"resolved",ago:"5 days"}];
+S.aiT={};C.slice(0,8).forEach((c,i)=>S.aiT[c.code]={k:i<5,kp:false,kg:false,kgp:false});
+S.flags=[["kibonde_beta","Kibonde controlled beta",true],["offline_pull_reminders","Pull reminders",true],["reader_styled_mode","Styled reading mode",true],["paid_ai_tools","Paid AI tools (later release)",false],["payments","Mobile money payments (later release)",false]];
+S.pipe=[["Lecture 7: Threads.pptx","CP 2105","Malware scan","err","Scanner outage, retry queued"],["Past paper 2023-24.pdf","CN 211","Validation","warn","R-05 Required metadata missing"],["Lecture 4: Queues.pdf","CP 2103","Indexed","ok","Eligible for Kibonde"],["Tutorial 2.docx","CP 2101","Quality check","warn","Low text density, review"],["Lecture 2: Shell.pptx","CP 2101","Published","ok","Original live, AI not eligible"],["Scan_0042.jpg","IT 1102","Rejected","err","R-03 File unreadable or protected"]];
+S.lmUp={owner:"",err:false};
+S.promo=[["Exam week extra questions","Kibonde beta students","20 extra questions per day","Active"],["Welcome offer","New students","7-day trial of later paid tools","Draft"]];
+S.trialDays=14;
+
+/* ================= MENUS ================= */
+const MENU={
+ admin:[["ov","space_dashboard","Command centre"],["mon","monitor_heart","Live monitoring"],["acc","manage_accounts","Accounts"],["rbac","admin_panel_settings","Roles and grants"],["aca","account_tree","Academic structure"],["tact","groups","Team activity"],["sec","shield_lock","Security"],["aud","receipt_long","Audit log"]],
+ team:[["ops","monitor_heart","Operations"],["pipe","conveyor_belt","Ingestion pipeline"],["ai","toggle_on","AI tools control"],["eval","science","AI evaluation"],["inc","emergency_home","Incidents and on-call"],["rel","rocket_launch","Releases and flags"],["logs","terminal","Log explorer"]],
+ aim:[["ov","insights","AI overview"],["qual","verified","Answer quality"],["fb","rate_review","Feedback review"],["use","bar_chart","Usage and demand"],["promo","redeem","Promotions and offers"]],
+ lm:[["ov","space_dashboard","Overview"],["lec","co_present","Lecturer activity"],["up","upload","Upload for a lecturer"],["cov","grid_view","Course coverage"],["req","inbox","Material requests"]],
+ smm:[["ov","space_dashboard","Overview"],["db","database","Material databases"],["cat","library_books","Catalogue operations"],["av","trending_up","Availability and trends"],["req","move_to_inbox","File requests"]],
+ um:[["ov","space_dashboard","Overview"],["users","group","Users"],["perf","school","Performance and feedback"],["subs","payments","Subscriptions"],["trial","redeem","AI free trial"]]};
+const wp=()=>S.wp[S.role]||MENU[S.role][0][0];
+const oldRail=window.railHTML;
+window.railHTML=function(on){
+ if(!MENU[S.role])return oldRail(on);
+ const p=wp(),al=S.alerts.filter(a=>!a.ack).length;
+ return `<aside class="rail" style="overflow-y:auto"><div class="wm" style="padding:6px 14px 4px">T-PAPER</div><div class="mu sm" style="padding:0 14px 14px;font-weight:600">${roleName()}</div>
+ ${MENU[S.role].map(([k,i,l])=>`<button class="ri ${on=="work"&&p==k?"on":""}" data-a="wp" data-p="${k}">${I(i)}<span style="flex:1">${l}</span>${(k=="ov"&&S.role=="admin"||k=="ops")&&al?`<span class="bdg" style="background:var(--err);color:var(--bg)">${al}</span>`:""}${k=="fb"?`<span class="bdg">${S.fb.filter(f=>f.s=="new").length}</span>`:""}</button>`).join("")}
+ <div style="height:1px;background:var(--panel2);margin:10px 6px"></div>
+ <button class="ri ${on=="cat"?"on":""}" data-a="nav" data-s="cat">${I("home")}Catalogue</button><button class="ri ${on=="prof"?"on":""}" data-a="nav" data-s="prof">${I("person")}Profile</button>
+ <div style="margin-top:auto;padding:12px 14px;border-radius:16px;background:var(--panel2);font-size:12.5px" class="mu">Signed in as<br><b style="color:var(--text)">${esc(S.user.full)}</b><br>${["admin","team"].includes(S.role)?"MFA required for this role":"Username and password"}</div></aside>`;
+};
+
+/* ================= PAGES ================= */
+const P={admin:{},team:{},aim:{},lm:{},smm:{},um:{}};
+const n=()=>NR(),X=()=>lab(NR());
+const alertsList=()=>S.alerts.map(a=>`<div class="li">${st(a.sev,a.sev=="err"?"Critical":a.sev=="warn"?"Warning":"Notice")}<div class="gr"><b>${a.t}</b><span>${a.o} · ${a.rb} · ${a.ago} ago</span></div>${a.ack?st("mu","Acknowledged"):btn("Acknowledge","ack",null,"bt",`data-id="${a.id}"`)}</div>`).join("");
+const health=[["API","ok","99.9%"],["PostgreSQL","ok","22 conn"],["Object storage","ok","24 ms"],["Search index","warn","slow queries"],["Kibonde gateway","ok","beta on"],["Worker queue","warn","scanner held"],["Backups","ok","15 min ago"],["UPS power","ok","on mains"],["Internet","ok","primary link"]];
+
+P.admin.ov=()=>hdr("Command centre","Everything that matters across T-PAPER, at a glance.",{live:1})+`<div class="dg">
+ ${kp("school","Registered students","4,812","+126 this week","ok",K.spark(ser(14,4500,40,24,2)))}${kp("co_present","Lecturers","86","+3 this week","ok",K.spark(ser(14,80,1,.4,3),S3))}${kp("menu_book","Courses registered","130","47 cohorts","mu",K.spark(ser(14,128,0,.15,4),S2))}${kp("library_books","Published materials","1,756","+58 this week","ok",K.spark(ser(14,1690,8,5,5)))}
+</div>
+ <div class="dg" style="margin-top:14px">
+ ${pn("c8","Live traffic",LW("rpm",LIVEF.rpm()),{ic:"show_chart",sub:"Requests per minute, last 80 seconds",r:LW("lastUp",LIVEF.lastUp())})}
+ ${pn("c4","Service health",health.map(h=>`<div class="li">${st(h[1],h[1]=="ok"?"OK":"Watch")}<div class="gr"><b>${h[0]}</b></div><span class="mu sm">${h[2]}</span></div>`).join(""),{ic:"health_and_safety"})}
+ ${pn("c5","Open alerts",alertsList(),{ic:"notifications_active",r:`<span class="bdg">${S.alerts.filter(a=>!a.ack).length} open</span>`})}
+ ${pn("c4","Accounts by role",K.donut([{l:"Students",v:4812,c:S1},{l:"Lecturers",v:86,c:S3},{l:"Managers",v:9,c:S2},{l:"T-PAPER Team",v:11,c:S4}],"4,918","accounts"),{ic:"pie_chart"})}
+ ${pn("c3","Active sessions",LW("ses",LIVEF.ses())+`<div class="mu sm">Limit: 3 devices per account · 10-minute session</div>`+K.bars({d:DAYS.map((d,i)=>({l:d,v:[410,520,580,610,560,230,190][i]})),h:120,al:"Peak sessions per day"}),{ic:"devices"})}
+ ${pn("c8","Recent audit events",tb("90px 1.2fr 1.6fr 1fr 90px",["Time","Actor","Action","Target","Result"],[["10:42","System Administrator","Granted capability","User Manager · suspend students",st("ok","Done")],["10:31","System Administrator","Provisioned account","Dr. P. Kimaro · Lecturer",st("info","Pending activation")],["10:05","Baraka Seif","Restarted workers","scanner-1",st("ok","Done")],["09:58","Unknown","Staff sign-in failed x5","lm1@…",st("warn","Rate limited")],["09:40","Lecturer Manager 1","Published material","CP 2101 · Lecture 2",st("ok","Done")]]),{ic:"receipt_long",r:btn("Open audit log","wp","open_in_new","bx",'data-p="aud"')})}
+ ${pn("c4","Academic structure",`<div class="hb">${[["Universities",1],["Colleges",1],["Departments",3],["Programmes",19],["Study years",51],["Semesters",102],["Courses",130]].map(x=>`<span style="font-weight:600">${x[0]}</span><span></span><span class="vv">${x[1]}</span>`).join("")}</div><div class="note">${I("event_upcoming")}<div><b>Semester 2 update due</b><br><span class="mu">Courses and cohorts change before each semester (MT-01).</span></div></div>`,{ic:"account_tree",r:btn("Manage","wp",null,"bx",'data-p="aca"')})}
+ </div>`;
+
+P.admin.mon=()=>hdr("Live monitoring","Host, application, backups, power and network. Alerts go to the team channel and the on-call phone.",{live:1,rng:false})+`<div class="dg">
+ ${pn("c6","Tala Base host",LW("host",LIVEF.host()),{ic:"dns",sub:"Gauges turn amber at 70% and red at the TP-P2-D01 scaling trigger"})}
+ ${pn("c6","API p95 latency",LW("p95",LIVEF.p95()),{ic:"speed"})}
+ ${pn("c6","API error rate",LW("err",LIVEF.err()),{ic:"report"})}
+ ${pn("c6","Requests by surface",LW("rpm",LIVEF.rpm()),{ic:"devices"})}
+ ${pn("c12","Availability from outside the base (MI-01): last 90 days",(()=>{sd=21;const a=Array.from({length:90},(_,i)=>{const x=r();return x<.03?"err":x<.08?"warn":"ok"});return `<div class="ut">${a.map((k,i)=>`<i style="background:var(--${k})" data-tip="${ea("<b>Day "+(i+1)+"</b><br>"+(k=="ok"?"No downtime":k=="warn"?"Degraded, under 15 min":"Outage, over 15 min"))}"></i>`).join("")}</div><div style="display:flex;justify-content:space-between" class="mu sm"><span>90 days ago</span><span><b style="color:var(--text)">99.82%</b> availability</span><span>Today</span></div>`+K.leg([["No downtime","var(--ok)"],["Degraded","var(--warn)"],["Outage","var(--err)"]])})(),{ic:"public"})}
+ ${pn("c6","Backups and restore (MI-04)",tb("1.5fr 1fr 1fr",["Job","Last run","Status"],[["Incremental (every 15 min)","4 min ago",st("ok","Success")],["Nightly full database","02:00",st("ok","Success")],["Object storage sync","02:30",st("ok","Success")],["Offsite copy","Sunday",st("ok","Success")],["Restore test (monthly)","18 days ago",st("ok","Passed")]]),{ic:"backup",r:btn("Run backup now","bkNow","backup","bt")})}
+ ${pn("c6","Power and network (MI-05)",`<div class="li">${st("ok","Mains")}<div class="gr"><b>UPS</b><span>Battery 100% · runtime 42 min · last event 2 days ago</span></div></div><div class="li">${st("ok","Primary")}<div class="gr"><b>Internet</b><span>Fibre primary, 4G backup ready · tunnel healthy</span></div></div><div class="li">${st("info","2 events")}<div class="gr"><b>Failover this month</b><span>Switched to 4G for 6 and 11 minutes</span></div></div>`,{ic:"bolt"})}
+ ${pn("c12","Live log stream",LW("logs",LIVEF.logs()),{ic:"terminal",sub:"Logs never contain tokens, passwords or full personal data"})}
+ </div>`;
+
+P.admin.acc=()=>{const f=S.accF,rows=S.accts.filter(a=>f=="all"||(f=="lec"&&a.ro=="Lecturer")||(f=="mgr"&&/Manager/.test(a.ro))||(f=="team"&&a.ro=="T-PAPER Team")||(f=="sus"&&a.s=="suspended")||(f=="pen"&&a.s=="pending"));
+ return hdr("Accounts","Staff accounts are created here. Students join with Google and are not provisioned.",{rng:false,extra:btn("Provision account","provision","person_add","bp")})+`<div class="dg">
+ ${kp("co_present","Lecturers","86")}${kp("badge","Managers","9")}${kp("groups","T-PAPER Team","11")}${kp("hourglass_top","Pending activation","1","Activation link sent","mu")}</div>
+ <div class="dg" style="margin-top:14px">${pn("c12","Staff accounts",`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="fchips">${[["all","All"],["lec","Lecturers"],["mgr","Managers"],["team","T-PAPER Team"],["pen","Pending"],["sus","Suspended"]].map(([k,l])=>`<button class="chip ${f==k?"on":""}" data-a="accF" data-f="${k}">${l}</button>`).join("")}</div><span style="flex:1"></span><input class="sinp" placeholder="Search name or course" aria-label="Search accounts"></div>`+
+ tb("1.5fr 1.2fr 1.6fr 1fr 70px 1fr 1.3fr",["Name","Role","Scope","Status","MFA","Last active","Actions"],rows.map(a=>[`<b>${esc(a.n)}</b>`,a.ro,`<span class="mu">${a.sc}</span>`,a.s=="active"?st("ok","Active"):a.s=="pending"?st("info","Pending"):st("err","Suspended"),a.mfa?st("ok","On"):st("mu","Off"),a.la,a.s=="suspended"?btn("Reactivate","acct",null,"bt",`data-id="${a.id}" data-op="re"`):a.s=="pending"?btn("Resend link","acct",null,"bn",`data-id="${a.id}" data-op="link"`):btn("Suspend","acct",null,"bn",`data-id="${a.id}" data-op="sus"`)])),{ic:"manage_accounts"})}</div>`};
+
+const CAP=[["Read notes and past papers",[1,1,1,1,1,1,1,1]],["Read textbooks, pull offline",[0,1,1,1,0,1,0,1]],["Use Kibonde (beta)",[0,1,0,0,0,0,0,0]],["Upload to assigned courses",[0,0,1,1,0,0,0,0]],["Choose real lecturer as owner",[0,0,0,1,0,0,0,0]],["Catalogue operations",[0,0,0,0,0,1,0,0]],["Read LRD and PRD metrics",[0,0,0,0,0,1,0,1]],["Review users and feedback",[0,0,0,0,1,0,0,1]],["Monitor AI usage and quality",[0,0,0,0,0,0,1,1]],["Configure or switch AI tools",[0,0,0,0,0,0,0,0]],["Create staff accounts, grant roles",[0,0,0,0,0,0,0,1]],["Browse personal files",[0,0,0,0,0,0,0,0]]];
+P.admin.rbac=()=>hdr("Roles and grants","Seven system roles. A role permits a kind of action; the scope limits which records. Unknown permissions are denied.",{rng:false,extra:btn("New grant","newGrant","add","bp")})+`<div class="dg">
+ ${pn("c7","Permission matrix",`<div class="mx" style="grid-template-columns:1.9fr repeat(8,1fr)">${["Capability","Guest","Student","Lecturer","Lect. Mgr","User Mgr","Material Mgr","AI Mgr","Sys Admin"].map(h=>`<span class="h">${h}</span>`).join("")}${CAP.map(([c,v])=>`<span class="r">${c}</span>`+v.map(x=>`<span style="color:var(--${x?"ok":"muted"})" title="${x?"Allowed":"Not granted"}">${I(x?"check_circle":"remove")}</span>`).join("")).join("")}</div><div class="mu sm">Configuring or switching AI tools belongs to the T-PAPER Team project group, not to a system role. Personal files are never browsed by default.</div>`,{ic:"table_view"})}
+ ${pn("c5","Delegated grants",S.grants.map(g=>`<div class="li"><div class="gr"><b>${g.g}</b><span>${g.to} · ${g.sc} · expires: ${g.ex}</span></div>${btn("Revoke","revoke",null,"bn",`data-id="${g.id}"`)}</div>`).join("")+`<div class="note">${I("info")}<span>Every grant records the actor, reason and scope in the audit log. Only the System Administrator grants functions.</span></div>`,{ic:"key"})}
+ </div>`;
+
+P.admin.aca=()=>{const progs=Object.entries(PROG).slice(0,16);return hdr("Academic structure","Universities, colleges, departments, programmes, years, semesters and courses.",{rng:false,extra:btn("Register course","regCourse","add","bp")})+`<div class="dg">
+ ${pn("c5","Hierarchy",`<div class="tree"><div class="nd">${I("account_balance")}<b>University of Dodoma (UDOM)</b><span class="bdg">1 college live</span></div>
+ <div class="nd" style="margin-left:18px">${I("domain")}<b>CIVE · College of Informatics and Virtual Education</b><span class="bdg">130 courses</span></div>
+ ${[["CSE","Computer Science and Engineering",7],["IST","Information Systems and Technology",7],["ETE","Electronics and Telecommunications Engineering",5]].map(d=>`<div class="nd" style="margin-left:36px">${I("folder")}<b>${d[0]} · ${d[1]}</b><span class="bdg">${d[2]} programmes</span></div>`).join("")}
+ ${COLLEGES.slice(1).map(c=>`<div class="nd" style="margin-left:18px;opacity:.6">${I("domain")}<b>${c[0]} · ${c[1]}</b><span class="bdg">Not registered</span></div>`).join("")}</div>`,{ic:"account_tree"})}
+ ${pn("c7","Courses per programme (Semester 1)",K.bars({d:progs.map(([k])=>({l:k,v:C.filter(c=>c.progs.includes(k)&&c.sem==1).length*3+(hsh(k)%5),t:PROG[k]})),h:220,al:"Courses per programme"}),{ic:"bar_chart",sub:"Year 1 and Year 2 cohorts, from the university timetable register"})}
+ ${pn("c12","Registered courses",tb("110px 2fr 80px 90px 2fr 1fr",["Code","Course","Year","Semester","Programmes","Status"],C.slice(0,9).map(c=>[`<b>${c.code}</b>`,esc(c.name),c.year,c.sem,`<span class="mu">${c.progs.slice(0,6).join(", ")}${c.progs.length>6?" +"+(c.progs.length-6):""}</span>`,c.code=="DS 102"?st("info","New name approved"):["BT 2103","HI 2103"].includes(c.code)?st("ok","Confirmed"):st("ok","Registered")])),{ic:"list"})}
+ </div>`};
+
+P.admin.tact=()=>{sd=31;const m=TEAM.map(()=>DAYS.map(()=>r()));return hdr("T-PAPER Team activity","Where each member works and what they did, tracked closely.")+`<div class="dg">
+ ${pn("c7","Members",tb("1.3fr 1.6fr 1.4fr 110px",["Member","Technical role","Works on","Actions"],TEAM.map((t,i)=>[`<b>${t[0]}</b>`,`<span class="mu">${t[1]}</span>`,t[2],K.spark(ser(10,10,5,0,i+40),S1,100,24)])),{ic:"groups"})}
+ ${pn("c5","Activity heatmap (actions per day)",K.heat(TEAM.map(t=>t[0].split(" ")[0]),DAYS,m,Object.assign(v=>Math.round(v*40)+" actions",{short:v=>Math.round(v*40)})),{ic:"calendar_view_week"})}
+ ${pn("c12","Recent team actions",tb("90px 1.2fr 2fr 1fr",["Time","Member","Action","Environment"],[["10:05","Baraka Seif","Restarted scanner workers (RB-08)","Production"],["09:47","Daudi Kimaro","Re-ran evaluation set after prompt change","Staging"],["09:30","Asha Mbwana","Verified 15-minute backup and offsite copy","Production"],["08:55","Zawadi Ngowi","Deployed web portal 1.0.4","Staging"],["08:12","Rehema Juma","Reviewed 5 failed staff sign-ins","Production"]]),{ic:"history"})}
+ </div>`};
+
+P.admin.sec=()=>hdr("Security","Sign-in protection, sessions and privileged access.")+`<div class="dg">
+ ${kp("lock_person","Failed sign-ins (24 h)","37","-12% vs last week","ok")}${kp("block","Rate-limited sources","4","Increasing delay applied","mu")}${kp("devices","Accounts at device limit","19","3 devices each","mu")}${kp("admin_panel_settings","Privileged accounts with MFA","20 / 22","2 to enrol","err")}</div>
+ <div class="dg" style="margin-top:14px">
+ ${pn("c8","Failed sign-ins per hour",K.line({s:[{n:"Students (Google)",v:ser(24,1,1,0,51),c:S1},{n:"Staff (password)",v:ser(24,1.4,1.3,0,52),c:S4}],x:Array.from({length:24},(_,i)=>String(i).padStart(2,"0")),h:200,al:"Failed sign-ins per hour"})+K.leg([["Students (Google)",S1],["Staff (password)",S4]]),{ic:"timeline"})}
+ ${pn("c4","Session policy",[["Session length","10 minutes"],["Devices per account","3"],["Failed attempts","5, then 30 s increasing delay"],["Account lockout","None"],["Staff passwords","Argon2id"],["Privileged MFA","Method pending decision"]].map(x=>`<div class="li"><div class="gr"><b>${x[0]}</b></div><span class="mu sm">${x[1]}</span></div>`).join(""),{ic:"policy"})}
+ ${pn("c12","Rate-limited sources",tb("1.2fr 1fr 1fr 1fr 1fr",["Source","Attempts","Delay now","Target","Action"],[["41.59.x.x (Dodoma)","9","120 s","Staff sign-in",btn("Clear delay","noop")],["196.249.x.x","6","60 s","Staff sign-in",btn("Clear delay","noop")],["102.68.x.x","5","30 s","Student Google",btn("Clear delay","noop")]]),{ic:"block"})}
+ </div>`;
+
+P.admin.aud=()=>{const ev=[["10:42","System Administrator","grant","Granted capability","User Manager · suspend students","ok"],["10:31","System Administrator","acct","Provisioned account","Dr. P. Kimaro · Lecturer","info"],["10:05","Baraka Seif","sys","Restarted workers","scanner-1","ok"],["09:58","Unknown","sec","Staff sign-in failed x5","lm1@…","warn"],["09:40","Lecturer Manager 1","mat","Published material","CP 2101 · Lecture 2","ok"],["09:12","T-PAPER Team","ai","Turned on Kibonde","CP 2102","ok"],["08:40","Mr. J. Mwakalinga","mat","Replaced version","CP 2105 · Lecture 5 v2","ok"],["Yesterday","System Administrator","acct","Suspended account","Mr. H. Lyimo","warn"]];const f=S.audF;
+ return hdr("Audit log","Grant changes, sensitive operations and material actions. No tokens or passwords are recorded.",{extra:btn("Export CSV","noop","download")})+`<div class="dg">${pn("c12","Events",`<div class="fchips">${[["all","All"],["grant","Grants"],["acct","Accounts"],["mat","Materials"],["ai","AI tools"],["sec","Security"],["sys","System"]].map(([k,l])=>`<button class="chip ${f==k?"on":""}" data-a="audF" data-f="${k}">${l}</button>`).join("")}</div>`+tb("100px 1.3fr 1.4fr 1.8fr 1fr",["Time","Actor","Action","Target","Result"],ev.filter(e=>f=="all"||e[2]==f).map(e=>[e[0],`<b>${e[1]}</b>`,e[3],`<span class="mu">${e[4]}</span>`,st(e[5],e[5]=="warn"?"Flagged":e[5]=="info"?"Pending":"Done")])),{ic:"receipt_long"})}</div>`};
+
+/* ----- T-PAPER Team ----- */
+P.team.ops=()=>hdr("Operations","Learn about a problem from the dashboard before a student reports it.",{live:1,rng:false})+LW("kpis",LIVEF.kpis())+`<div class="dg" style="margin-top:14px">
+ ${pn("c8","Traffic",LW("rpm",LIVEF.rpm()),{ic:"show_chart"})}
+ ${pn("c4","Open incidents",S.inc.filter(i=>i.st!="resolved").map(i=>`<div class="li">${st(i.sev,i.sev=="err"?"Critical":"Warning")}<div class="gr"><b>${i.t}</b><span>${i.id} · ${i.rb} · ${i.own}</span></div></div>`).join("")+`<div class="li">${I("support_agent")}<div class="gr"><b>On call now: Kelvin Shirima</b><span>Next: Asha Mbwana from 18:00</span></div></div>`,{ic:"emergency_home",r:btn("All","wp",null,"bx",'data-p="inc"')})}
+ ${pn("c6","Host",LW("host",LIVEF.host()),{ic:"dns"})}
+ ${pn("c6","API p95 latency",LW("p95",LIVEF.p95()),{ic:"speed"})}
+ ${pn("c12","Upload and indexing queue",LW("queue",LIVEF.queue()),{ic:"conveyor_belt"})}
+ ${pn("c12","Live logs",LW("logs",LIVEF.logs()),{ic:"terminal"})}
+ </div>`;
+
+const RC=[["R-01","File type not supported",9],["R-02","File too large",6],["R-03","File unreadable or protected",4],["R-04","Security scan failed",1],["R-05","Required metadata missing",12],["R-06","Course outside the assignment",3],["R-07","Duplicate file",7]];
+P.team.pipe=()=>hdr("Ingestion pipeline","Validation, malware scan, publication and separate AI indexing.",{live:1})+`<div class="dg">
+ ${pn("c12","Stages now",LW("queue",LIVEF.queue()),{ic:"conveyor_belt",sub:"Original files publish after technical checks. AI eligibility is a separate step."})}
+ ${pn("c7","Files processed",K.sbars({x:X(),s:[{n:"Published",v:ser(n(),40,12,0,61).map(Math.round),c:S1},{n:"Indexed for Kibonde",v:ser(n(),18,8,0,62).map(Math.round),c:S3},{n:"Rejected",v:ser(n(),4,3,0,63).map(Math.round),c:S4}],xs:n()>14?5:n()>10?3:0,h:220,al:"Files processed"})+K.leg([["Published",S1],["Indexed for Kibonde",S3],["Rejected",S4]]),{ic:"stacked_bar_chart"})}
+ ${pn("c5","Rejections by code (MD-03)",K.hb(RC.map(x=>[x[0],x[2]]),S4)+`<div class="mu sm">${RC.map(x=>x[0]+" "+x[1]).join(" · ")}</div>`,{ic:"rule"})}
+ ${pn("c12","Items needing attention",tb("1.8fr 90px 1fr 1fr 2fr 110px",["File","Course","Stage","State","Detail","Action"],S.pipe.map((p,i)=>[`<b>${esc(p[0])}</b>`,p[1],p[2],st(p[3],p[3]=="ok"?"OK":p[3]=="warn"?"Review":"Blocked"),`<span class="mu">${p[4]}</span>`,p[3]=="ok"?"":btn("Retry","retry","refresh","bt",`data-i="${i}"`)])),{ic:"warning"})}
+ </div>`;
+
+P.team.ai=()=>{const T=[["k","Kibonde"],["kp","Kibonde Plus"],["kg","Kipanga"],["kgp","Kipanga Plus"]];const on=Object.values(S.aiT).filter(v=>v.k).length;
+ return hdr("AI tools control","Monitor, configure, switch on or off. Every change is audited. RB-10 turns Kibonde off for a course or all courses.",{rng:false,extra:btn("Turn off Kibonde everywhere","killAll","power_settings_new","bn")})+`<div class="dg">
+ ${kp("toggle_on","Kibonde on",""+on+" courses","Controlled beta","mu")}${kp("cloud","Model provider","OK","Latency 1.4 s","ok")}${kp("savings","Today's spend","74%","of daily budget","err")}${kp("block","Paid tools","Off","Later release","mu")}</div>
+ <div class="dg" style="margin-top:14px">${pn("c8","Tools by course",`<div class="mx" style="grid-template-columns:1.6fr repeat(4,1fr)">${["Course","Kibonde","Kibonde Plus","Kipanga","Kipanga Plus"].map(h=>`<span class="h">${h}</span>`).join("")}${Object.entries(S.aiT).map(([c,v])=>`<span class="r"><b>${c}</b>&nbsp;<span class="mu">${esc(C.find(x=>x.code==c).name)}</span></span>`+T.map(([k],j)=>j==0?`<span><button class="tg ${v[k]?"on":""}" data-a="aiTog" data-code="${c}" aria-label="Kibonde for ${c}"></button></span>`:`<span title="Paid tools belong to a later release"><span class="tg lock"></span></span>`).join("")).join("")}</div>`,{ic:"tune"})}
+ ${pn("c4","Limits and guardrails",[["Questions per student per day","30"],["Answer validator","On, cites sources"],["Guest and offline AI","Unavailable"],["Feedback changes model","Never automatically"],["Budget alert","80% of daily budget"]].map(x=>`<div class="li"><div class="gr"><b>${x[0]}</b></div><span class="mu sm">${x[1]}</span></div>`).join(""),{ic:"rule_settings"})}
+ ${pn("c12","Questions per hour",K.line({s:[{n:"Questions",v:ser(24,120,50,2,71),c:S1}],x:Array.from({length:24},(_,i)=>String(i).padStart(2,"0")+":00"),h:180,area:1,al:"Kibonde questions per hour"}),{ic:"show_chart"})}
+ </div>`};
+
+P.team.eval=()=>hdr("AI evaluation","Evaluation-set score of the current configuration against Gate 3 thresholds (MT-02).")+`<div class="dg">
+ ${pn("c8","Evaluation score by run",K.line({s:[{n:"Groundedness",v:[.86,.88,.87,.9,.91,.89,.92,.93],c:S1},{n:"Citation accuracy",v:[.81,.83,.85,.84,.88,.9,.9,.91],c:S3}],x:["R1","R2","R3","R4","R5","R6","R7","R8"],min:.6,max:1,h:220,thr:{v:.85,l:"Gate 3 threshold 0.85"},al:"Evaluation score by run"})+K.leg([["Groundedness",S1],["Citation accuracy",S3]]),{ic:"science"})}
+ ${pn("c4","Latest run R8",[["Groundedness","0.93","ok"],["Citation accuracy","0.91","ok"],["Wrong-course passages","0","ok"],["Correct refusals","0.88","ok"],["Critical hallucinations","0","ok"],["Answer time p95","3.1 s","warn"]].map(x=>`<div class="li"><div class="gr"><b>${x[0]}</b></div><b>${x[1]}</b>${st(x[2],x[2]=="ok"?"Pass":"Watch")}</div>`).join(""),{ic:"fact_check",r:btn("Re-run","noop","replay","bt")})}
+ ${pn("c12","Triggers for re-evaluation (D19-06)",tb("1.4fr 2fr 1fr 1fr",["Trigger","Detail","Date","Result"],[["Prompt change","Prompt v1.3 shorter citations","This week",st("ok","R8 passed")],["New sources","CP 2105 Lectures 5 to 7 indexed","Last week",st("ok","R7 passed")],["Provider update","Model version notice","2 weeks ago",st("ok","R6 passed")]]),{ic:"published_with_changes"})}
+ </div>`;
+
+P.team.inc=()=>hdr("Incidents and on-call","Runbooks RB-01 to RB-11 from the go-live checklist.",{rng:false,extra:btn("Declare incident","noop","add_alert","bp")})+`<div class="dg">
+ ${kp("emergency_home","Open incidents",""+S.inc.filter(i=>i.st!="resolved").length,"","mu")}${kp("timer","Mean time to resolve","38 min","-9 min this month","ok")}${kp("support_agent","On call now","Kelvin S.","until 18:00","mu")}${kp("notifications","Alerts (7 days)","23","+4","err")}</div>
+ <div class="dg" style="margin-top:14px">${pn("c8","Incidents",S.inc.map(i=>`<div class="li">${st(i.sev,i.sev=="err"?"Critical":i.sev=="warn"?"Warning":"Notice")}<div class="gr"><b>${i.id} · ${i.t}</b><span>${i.rb} · owner ${i.own} · ${i.ago} ago</span></div>${i.st=="open"?btn("Acknowledge","incAck",null,"bt",`data-id="${i.id}"`):i.st=="ack"?btn("Resolve","incRes",null,"bn",`data-id="${i.id}"`):st("ok","Resolved")}</div>`).join(""),{ic:"list"})}
+ ${pn("c4","Runbooks",[["RB-01","Deploy"],["RB-02","Rollback"],["RB-03","Restore"],["RB-05","Power cut"],["RB-06","Internet down"],["RB-08","Upload or scan backlog"],["RB-09","Google sign-in"],["RB-10","Kibonde off"],["RB-11","Security incident"]].map(x=>`<div class="li"><span class="bdg">${x[0]}</span><div class="gr"><b>${x[1]}</b></div>${I("chevron_right")}</div>`).join(""),{ic:"menu_book"})}</div>`;
+
+P.team.rel=()=>hdr("Releases and flags","Environments, deployments and feature flags.",{rng:false,rep:false})+`<div class="dg">
+ ${[["Development","1.1.0-dev.14","Tala Base VM","ok"],["Staging","1.0.4","Tala Base","ok"],["Production","1.0.3","Tala Base + tunnel","ok"]].map(e=>pn("c4",e[0],`<div class="kp" style="padding:0;background:none"><div class="v">${e[1]}</div><div class="mu sm">${e[2]}</div></div>${st(e[3],"Healthy")}`,{ic:"cloud"})).join("")}
+ ${pn("c7","Deployment history",tb("1fr 1fr 1.6fr 1fr",["Version","Environment","Change","Result"],[["1.0.4","Staging","Reader styled mode fixes",st("ok","Smoke passed")],["1.0.3","Production","Pull reminders, Personal Files",st("ok","Smoke passed")],["1.0.2","Production","Hotfix sign-in retry",st("ok","Smoke passed")],["1.0.1","Production","Rolled back (RB-02)",st("warn","Rolled back")]]),{ic:"rocket_launch",r:btn("Deploy 1.0.4 to production","noop","rocket_launch","bp")})}
+ ${pn("c5","Feature flags",S.flags.map((f,i)=>`<div class="li"><div class="gr"><b>${f[1]}</b><span>${f[0]}</span></div><button class="tg ${f[2]?"on":""} ${i>2?"lock":""}" data-a="${i>2?"noop":"flag"}" data-i="${i}" aria-label="${f[1]}"></button></div>`).join(""),{ic:"flag"})}
+ </div>`;
+
+P.team.logs=()=>hdr("Log explorer","Structured logs from all services, newest last.",{live:1,rng:false,rep:false})+`<div class="dg">${pn("c12","Live tail",`<div class="fchips">${[["all","All levels"],["I","Info"],["W","Warnings"],["E","Errors"]].map(([k,l])=>`<button class="chip ${S.logLv==k?"on":""}" data-a="logLv" data-v="${k}">${l}</button>`).join("")}</div>`+LW("logs",LIVEF.logs()),{ic:"terminal"})}
+ ${pn("c6","Errors by service (24 h)",K.hb([["scanner",14],["storage",6],["api",4],["kibonde",3],["auth",2]],S4),{ic:"bug_report"})}
+ ${pn("c6","Log volume per hour",K.bars({d:Array.from({length:24},(_,i)=>({l:String(i).padStart(2,"0"),v:Math.round(ser(24,900,300,0,81)[i])})),xs:3,h:170,al:"Log lines per hour"}),{ic:"bar_chart"})}</div>`;
+
+/* ----- AI Manager ----- */
+const mon=`<div class="note">${I("visibility")}<span><b>Monitoring only.</b> The AI Manager sees usage, quality and feedback. Switching AI tools on or off belongs to the T-PAPER Team.</span></div>`;
+P.aim.ov=()=>hdr("AI overview","Kibonde controlled beta: usage, quality and cost.")+`<div class="dg">
+ ${kp("forum","Questions",S.rng=="24h"?"1,284":S.rng=="7d"?"8,912":"35,410","+14%","ok",K.spark(ser(14,60,10,1,91)))}${kp("person","Active students","1,906","+8%","ok",K.spark(ser(14,40,6,.6,92),S3))}${kp("thumb_up","Helpful answers","87%","+2 points","ok",K.spark(ser(14,84,2,.2,93),S2))}${kp("savings","Cost today","74%","of daily budget","err",K.spark(ser(14,50,10,1.6,94),S4))}</div>
+ <div class="dg" style="margin-top:14px">
+ ${pn("c8","Questions and active students",K.line({s:[{n:"Questions",v:ser(n(),1200,300,15,95),c:S1},{n:"Active students",v:ser(n(),300,60,4,96),c:S3}],x:X(),h:220,al:"Questions and active students"})+K.leg([["Questions",S1],["Active students",S3]]),{ic:"show_chart"})}
+ ${pn("c4","Budget",`<div style="display:grid;place-items:center">${K.gauge(74,"Daily budget used",80,95)}</div><div class="mu sm">Alert at 80% (MA-05). Limits are set by the T-PAPER Team.</div>`+mon,{ic:"savings"})}
+ ${pn("c6","Usage by course",K.hb(C.slice(0,6).map((c,i)=>[c.code,[2140,1720,1310,980,760,520][i]]),S1),{ic:"menu_book"})}
+ ${pn("c6","Answer outcomes",K.donut([{l:"Helpful",v:7753,c:S1},{l:"Not helpful",v:802,c:S2},{l:"Reported wrong",v:118,c:S4},{l:"Blocked by validator",v:239,c:S3}],"8,912","answers"),{ic:"donut_large"})}
+ </div>`;
+
+P.aim.qual=()=>hdr("Answer quality","Sampled reviews, validator results and retrieval health.")+`<div class="dg">
+ ${pn("c6","Not-helpful and reported-wrong share (MA-01)",K.line({s:[{n:"Not helpful",v:ser(n(),9,2,-.05,101),c:S2},{n:"Reported wrong",v:ser(n(),1.6,.6,0,102),c:S4}],x:X(),u:"%",h:200,thr:{v:12,l:"Agreed level 12%"},al:"Not helpful share"})+K.leg([["Not helpful",S2],["Reported wrong",S4]]),{ic:"thumb_down"})}
+ ${pn("c6","Hallucinations in sampled answers (MA-02)",K.sbars({x:["W1","W2","W3","W4","W5","W6"],s:[{n:"Minor",v:[5,4,4,3,2,2],c:S2},{n:"Major",v:[2,2,1,1,1,0],c:S4},{n:"Critical",v:[0,1,0,0,0,0],c:S3}],h:200,al:"Hallucinations by severity"})+K.leg([["Minor",S2],["Major",S4],["Critical",S3]]),{ic:"psychology_alt"})}
+ ${pn("c6","Empty retrievals by course (MR-01)",K.hb(C.slice(0,7).map((c,i)=>[c.code,[1.2,2.8,1.9,4.6,6.1,3.3,2.2][i]]),S3,"%"),{ic:"search_off",sub:"Share of questions with no evidence found"})}
+ ${pn("c6","Citation errors and blocked answers",K.bars({d:["W1","W2","W3","W4","W5","W6"].map((w,i)=>({l:w,v:[14,11,12,8,6,5][i],t:"Citation errors, "+w})),h:170,c:S1,vals:1,al:"Citation errors per week"})+`<div class="li">${st("warn","Rising")}<div class="gr"><b>Blocked by validator (MA-04)</b><span>239 this week, mostly CP 2101 shell commands</span></div></div>`,{ic:"format_quote"})}
+ ${pn("c12","Source conflicts (MD-05)",tb("1fr 2.2fr 1.4fr 1fr",["Course","Conflict","Sources","Status"],[["CN 211","Two versions of Lecture 3 give different port numbers","Lecture 3 v1, Lecture 3 v2",st("warn","Ask lecturer")],["CP 2102","Past paper answer key differs from Lecture 4","Past paper 2023-24, Lecture 4",st("info","Under review")]]),{ic:"compare_arrows"})}
+ </div>`;
+
+P.aim.fb=()=>hdr("Feedback review","Weekly review of reported answers with an academic reviewer. Feedback never retrains the model automatically.",{rng:false})+`<div class="dg">
+ ${kp("inbox","New reports",""+S.fb.filter(f=>f.s=="new").length,"","mu")}${kp("task_alt","Reviewed this week",""+S.fb.filter(f=>f.s=="rev").length,"","ok")}${kp("schedule","Review cycle","Weekly","Critical: same day","mu")}${kp("category","Top reason","No source","","mu")}</div>
+ <div class="dg" style="margin-top:14px">${pn("c8","Reported answers",tb("90px 2.4fr 1fr 1fr 1fr 110px",["Course","Question","Reason","Received","State","Action"],S.fb.map(f=>[`<b>${f.c}</b>`,esc(f.q),`<span class="bdg">${f.rs}</span>`,f.d,f.s=="new"?st("info","New"):st("ok",f.cause),f.s=="new"?btn("Review","fbOpen",null,"bt",`data-id="${f.id}"`):""])),{ic:"rate_review"})}
+ ${pn("c4","Fixes taken",K.donut([{l:"Content fix",v:11,c:S1},{l:"Retrieval fix",v:7,c:S3},{l:"Prompt fix",v:3,c:S2},{l:"New test item",v:9,c:S4}],"30","cases"),{ic:"build"})}</div>`;
+
+P.aim.use=()=>{sd=111;const hrs=["06","08","10","12","14","16","18","20","22","00"];const m=DAYS.map((d,i)=>hrs.map((h,j)=>Math.min(1,Math.max(.03,(j>=5&&j<=8?.6:.25)+(i<5?.15:-.1)+r()*.3))));
+ return hdr("Usage and demand","When and where students ask, and how demand is trending.")+`<div class="dg">
+ ${pn("c7","Demand by day and hour",K.heat(DAYS,hrs,m,v=>Math.round(v*220)+" questions"),{ic:"calendar_view_week",sub:"Evenings from 18:00 are the busiest"})}
+ ${pn("c5","Usage by tool",K.hb([["Kibonde",8912],["Kibonde Plus",0],["Kipanga",0],["Kipanga Plus",0]],S1)+`<div class="mu sm">Only Kibonde is in the Release 1 controlled beta. Paid tools start in a later release.</div>`,{ic:"auto_awesome"})}
+ ${pn("c7","Demand trend by year of study",K.line({s:[{n:"Year 1",v:ser(n(),500,90,6,112),c:S1},{n:"Year 2",v:ser(n(),700,110,9,113),c:S3}],x:X(),h:200,al:"Demand by year"})+K.leg([["Year 1",S1],["Year 2",S3]]),{ic:"trending_up"})}
+ ${pn("c5","Access and permissions",[["Who can use Kibonde","Signed-in students in beta courses"],["Guests","No AI access"],["Offline","No AI access"],["Courses in beta",Object.values(S.aiT).filter(v=>v.k).length+" courses"]].map(x=>`<div class="li"><div class="gr"><b>${x[0]}</b></div><span class="mu sm">${x[1]}</span></div>`).join("")+mon,{ic:"lock_open"})}</div>`};
+
+P.aim.promo=()=>hdr("Promotions and offers","Delegated by the System Administrator. Offers apply only to AI tools.",{rng:false,extra:btn("New offer","newOffer","add","bp")})+`<div class="dg">
+ ${pn("c8","Offers",tb("1.6fr 1.4fr 1.6fr 1fr",["Offer","Audience","Benefit","State"],S.promo.map(p=>[`<b>${p[0]}</b>`,p[1],p[2],p[3]=="Active"?st("ok","Active"):st("mu","Draft")])),{ic:"redeem"})}
+ ${pn("c4","Grant in force",`<div class="li">${I("key")}<div class="gr"><b>Manage AI promotions and offers</b><span>Scope: Kibonde beta · granted by System Administrator</span></div></div>`,{ic:"verified_user"})}</div>`;
+
+/* ----- Lecturer Manager ----- */
+const LMC=["CP 2101","CN 211","CP 2103","CP 2105"];
+P.lm.ov=()=>hdr("Overview","Assigned courses only. You publish directly for the real lecturer; no second approval.")+`<div class="dg">
+ ${kp("menu_book","Assigned courses","4")}${kp("upload","Uploads this week","17","+5","ok",K.spark(ser(10,10,3,.6,121)))}${kp("inbox","Open requests","6","2 older than a week","err")}${kp("co_present","Lecturers covered","4")}</div>
+ <div class="dg" style="margin-top:14px">
+ ${pn("c7","Uploads by type",K.sbars({x:X(),s:[{n:"Lecture notes",v:ser(n(),3,2,0,122).map(Math.round),c:S1},{n:"Past papers",v:ser(n(),1,1,0,123).map(Math.round),c:S2},{n:"Textbooks",v:ser(n(),.4,.4,0,124).map(Math.round),c:S4}],xs:n()>14?5:n()>10?3:0,h:210,al:"Uploads by type"})+K.leg([["Lecture notes",S1],["Past papers",S2],["Textbooks",S4]]),{ic:"stacked_bar_chart"})}
+ ${pn("c5","Coverage per course",LMC.map(c=>{const o=C.find(x=>x.code==c);return `<div><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:5px"><span>${c} · ${esc(o.name)}</span><span class="mu">${(o.types.n?8:0)+(o.types.p?4:0)+(o.types.b?1:0)} files</span></div>${K.stack([{l:"Lecture notes",v:o.types.n?8:0,c:S1},{l:"Past papers",v:o.types.p?4:0,c:S2},{l:"Textbooks",v:o.types.b?1:.0001,c:S4}].filter(p=>p.v))}</div>`}).join("")+K.leg([["Lecture notes",S1],["Past papers",S2],["Textbooks",S4]]),{ic:"donut_small"})}
+ ${pn("c12","Recent publishing",tb("1.8fr 90px 1.4fr 1fr 1fr",["Material","Course","Owner (shown to students)","Published","State"],[["Lecture 2: Files and permissions","CP 2101","Mr. H. Lyimo","Today",st("ok","Published")],["Lecture 4: Routing","CN 211","Dr. P. Kimaro","Yesterday",st("ok","Published")],["Past paper 2024-25","CN 211","Dr. P. Kimaro","Yesterday",st("warn","Waiting for checks")],["Tutorial 3","CP 2103","Dr. A. Mushi","2 days ago",st("ok","Published")]]),{ic:"history"})}</div>`;
+P.lm.lec=()=>hdr("Lecturer activity","Review activity of the lecturers in your assigned courses.")+`<div class="dg">${pn("c12","Lecturers",tb("1.3fr 1.4fr 140px 1fr 1fr 1fr",["Lecturer","Courses","Uploads (trend)","Last upload","Requests answered","State"],[["Dr. A. Mushi","CP 2103",K.spark(ser(10,4,2,.2,131),S1,110,24),"2 days ago","5 of 6",st("ok","Active")],["Mr. J. Mwakalinga","CP 2105",K.spark(ser(10,5,2,.3,132),S1,110,24),"Today","7 of 7",st("ok","Active")],["Dr. P. Kimaro","CN 211",K.spark(ser(10,2,1,0,133),S1,110,24),"Yesterday","1 of 3",st("warn","Slow on requests")],["Mr. H. Lyimo","CP 2101",K.spark(ser(10,1,1,-.1,134),S1,110,24),"3 weeks ago","0 of 2",st("err","Inactive")]]),{ic:"co_present"})}
+ ${pn("c6","Uploads per lecturer",K.bars({d:[["Mushi",14],["Mwakalinga",21],["Kimaro",9],["Lyimo",3]].map(x=>({l:x[0],v:x[1]})),h:180,vals:1,al:"Uploads per lecturer"}),{ic:"bar_chart"})}
+ ${pn("c6","Response time to requests",K.hb([["Mwakalinga",1.2],["Mushi",2.5],["Kimaro",6.1],["Lyimo",14]],S3," d"),{ic:"timer"})}</div>`;
+P.lm.up=()=>{const u=S.lmUp;return hdr("Upload for a lecturer","Choose only from lecturers assigned to the course. The lecturer is shown as owner; you stay internal.",{rng:false,rep:false})+`<div class="dg">
+ ${pn("c7","Material details",`<div class="fld" style="margin-top:0"><label for="lc">Course</label><select id="lc" class="inp" style="background:var(--panel2)">${LMC.map(c=>`<option>${c} · ${esc(C.find(x=>x.code==c).name)}</option>`).join("")}</select></div>
+ <div class="fld"><label for="lo">Content owner</label><select id="lo" class="inp ${u.err?"er":""}" style="background:var(--panel2)"><option value="">Choose the real lecturer</option><option>Mr. H. Lyimo (CP 2101)</option><option>Dr. P. Kimaro (CN 211)</option><option>Dr. A. Mushi (CP 2103)</option><option>Mr. J. Mwakalinga (CP 2105)</option></select>${u.err?`<div class="erm">${I("error")}Choose the lecturer who owns this material.</div>`:""}</div>
+ <div class="fld"><label for="lt">Material type</label><select id="lt" class="inp" style="background:var(--panel2)"><option>Lecture notes</option><option>Past paper</option><option>Textbook</option></select></div>
+ <div class="fld"><label for="ln">Title</label><input id="ln" class="inp" style="background:var(--panel2)" placeholder="For example: Lecture 5: Shell scripting"></div>
+ <div class="drop" style="background:var(--panel2)">${I("upload_file")}<div style="font-weight:700;margin-top:6px">Drop a Word, PDF, PowerPoint or image file</div><div class="mu sm">Up to 50 MB</div></div>
+ <div style="display:flex;gap:10px;margin-top:6px"><button class="btn bp" data-a="lmPub">${I("publish")}Publish</button><button class="btn bn" data-a="noop">Save draft</button></div>`,{ic:"upload"})}
+ ${pn("c5","What happens next",`<div class="stp"><span class="on">${I("fact_check")}Validation</span>${I("chevron_right")}<span>${I("shield")}Malware scan</span>${I("chevron_right")}<span>${I("public")}Safe publication</span></div>
+ <div class="note">${I("info")}<span>Publishing is direct after technical checks. Kibonde eligibility is a separate step handled by the T-PAPER Team.</span></div>
+ ${[["Type allowlist","Word, PDF, PPTX, PPT, images"],["Maximum size","50 MB"],["Retry","Never creates a second version"]].map(x=>`<div class="li"><div class="gr"><b>${x[0]}</b></div><span class="mu sm">${x[1]}</span></div>`).join("")}`,{ic:"route"})}</div>`};
+P.lm.cov=()=>{const m=LMC.map((c,i)=>[[.9,.3,.0],[.7,.6,0],[1,.8,.6],[.95,.5,.7]][i]);return hdr("Course coverage","Which materials exist for each assigned course (MD-01).",{rng:false})+`<div class="dg">${pn("c7","Coverage heatmap",K.heat(LMC,["Notes","Past papers","Textbooks"],m,v=>v?Math.round(v*100)+"% of outline":"Nothing yet"),{ic:"grid_view"})}
+ ${pn("c5","Gaps to close",[["CP 2101","No textbook recommended","warn"],["CN 211","No textbook recommended","warn"],["CP 2101","Past papers older than 2 years","info"]].map(x=>`<div class="li">${st(x[2],x[2]=="warn"?"Gap":"Notice")}<div class="gr"><b>${x[0]}</b><span>${x[1]}</span></div></div>`).join(""),{ic:"assignment_late"})}</div>`};
+P.lm.req=()=>hdr("Material requests","Requests from students in your assigned courses (MD-02).",{rng:false})+`<div class="dg">${pn("c12","Requests",tb("2fr 90px 1fr 1fr 1fr 1.2fr",["Request","Course","Students","Waiting","State","Action"],[["Lecture 6 slides","CP 2101","5","9 days",st("err","Overdue"),btn("Upload now","wp","upload","bt",'data-p="up"')],["Past paper 2023-24","CN 211","3","8 days",st("err","Overdue"),btn("Upload now","wp","upload","bt",'data-p="up"')],["Tutorial answers","CP 2103","2","3 days",st("info","Open"),btn("Upload now","wp","upload","bt",'data-p="up"')],["Lab sheet 2","CP 2105","1","1 day",st("info","Open"),btn("Upload now","wp","upload","bt",'data-p="up"')]]),{ic:"inbox"})}</div>`;
+
+/* ----- Study Material Manager ----- */
+P.smm.ov=()=>hdr("Overview","Catalogue health across all courses. Read-only database metrics.")+`<div class="dg">
+ ${kp("library_books","Materials","1,756","+58 this week","ok",K.spark(ser(14,1690,6,5,141)))}${kp("description","LRD size","38.4 GB","+1.2 GB","ok",K.spark(ser(14,34,.4,.3,142),S3))}${kp("quiz","PRD size","4.1 GB","+0.2 GB","ok",K.spark(ser(14,3.6,.05,.04,143),S2))}${kp("folder_off","Courses with nothing","9","of 130","err")}</div>
+ <div class="dg" style="margin-top:14px">
+ ${pn("c8","Database growth",K.line({s:[{n:"Lecture repository (LRD)",v:ser(n(),1200,20,9,144),c:S1},{n:"Past-paper repository (PRD)",v:ser(n(),380,8,3,145),c:S2}],x:X(),h:220,al:"Database growth in files"})+K.leg([["Lecture repository (LRD)",S1],["Past-paper repository (PRD)",S2]]),{ic:"database",sub:"Number of files"})}
+ ${pn("c4","Materials by type",K.donut([{l:"Lecture notes",v:1246,c:S1},{l:"Past papers",v:418,c:S2},{l:"Textbooks",v:92,c:S4}],"1,756","files"),{ic:"donut_large"})}
+ ${pn("c6","Courses without material (MD-01)",tb("90px 2fr 1fr",["Code","Course","Empty for"],[["HI 2103","E-Health","3 weeks"],["IT 1102","Office Automation","2 weeks"],["DS 102","Development Studies","9 days"]]),{ic:"folder_off"})}
+ ${pn("c6","Open requests by course (MD-02)",K.hb([["CP 2101",7],["CN 211",5],["CP 2103",3],["IA 112",2],["TN 1111",1]],S2),{ic:"inbox"})}</div>`;
+P.smm.db=()=>hdr("Material databases","Read-only. No direct database editing from this portal.",{extra:`<span class="bdg">${I("visibility")}Read-only</span>`})+`<div class="dg">
+ ${[["LRD · Lecture repository","1,338 files","38.4 GB","+3.2% this week",S1],["PRD · Past-paper repository","418 files","4.1 GB","+1.9% this week",S2]].map(d=>pn("c6",d[0],`<div style="display:flex;gap:24px"><div><div class="mu sm">Files</div><div class="kp" style="padding:0;background:none"><div class="v">${d[1]}</div></div></div><div><div class="mu sm">Size</div><div class="kp" style="padding:0;background:none"><div class="v">${d[2]}</div></div></div></div><div class="st ok">${I("trending_up")}${d[3]}</div>`+K.bars({d:["W1","W2","W3","W4","W5","W6","W7","W8"].map((w,i)=>({l:w,v:Math.round(ser(8,40,15,3,150+(d[4]==S1?0:1))[i]),t:"Files added, "+w})),h:150,c:d[4],al:"Files added per week"}),{ic:"database"})).join("")}
+ ${pn("c12","Largest courses by size",K.hb(C.slice(0,8).map((c,i)=>[c.code,[6.2,5.8,3.1,2.9,2.4,2.2,1.8,1.5][i]]),S3," GB"),{ic:"sort"})}</div>`;
+P.smm.cat=()=>hdr("Catalogue operations","Authorized catalogue actions only. The original owner is always preserved.",{rng:false})+`<div class="dg">${pn("c12","Materials",`<div style="display:flex;gap:10px;flex-wrap:wrap"><select class="sinp" aria-label="Course"><option>All courses</option>${C.slice(0,8).map(c=>`<option>${c.code}</option>`)}</select><select class="sinp" aria-label="Type"><option>All types</option><option>Lecture notes</option><option>Past papers</option><option>Textbooks</option></select><select class="sinp" aria-label="Availability"><option>Any availability</option><option>Published</option><option>Withdrawn</option></select><span style="flex:1"></span><input class="sinp" placeholder="Search titles" aria-label="Search titles"></div>`+
+ tb("2fr 90px 1fr 70px 1.3fr 1fr 1fr 1.2fr",["Title","Course","Type","Format","Owner","Original","AI state","Action"],ITEMS.slice(0,9).map(it=>{const m=mats(it.c,it.t)[0]||{title:it.c.name};return [`<b>${esc(m.title)}</b>`,it.c.code,{n:"Lecture notes",p:"Past paper",b:"Textbook"}[it.t],`<span class="bdg">${fmtOf(it)}</span>`,it.c.lect,st("ok","Published"),it.t=="n"&&hsh(it.c.code)%2?st("ok","Indexed"):st("mu","Not eligible"),btn("Edit details","noop","edit")]})),{ic:"library_books"})}
+ ${pn("c12","Not available here",`<div class="note">${I("block")}<span>No Verify or academic-approval button and no personal-file browsing. Any extra action needs an explicit grant from the System Administrator.</span></div>`,{ic:"policy"})}</div>`;
+P.smm.av=()=>{sd=161;const cs=C.slice(0,10);const m=cs.map(c=>["n","p","b"].map(t=>c.types[t]?Math.min(1,.35+r()*.65):0));return hdr("Availability and trends","Where materials exist and how students use them.")+`<div class="dg">
+ ${pn("c6","Availability by course and type",K.heat(cs.map(c=>c.code),["Notes","Past papers","Textbooks"],m,v=>v?Math.round(v*100)+"% of outline covered":"Not available"),{ic:"grid_view"})}
+ ${pn("c6","Opens by material type",K.line({s:[{n:"Lecture notes",v:ser(n(),2400,400,30,162),c:S1},{n:"Past papers",v:ser(n(),1100,300,40,163),c:S2},{n:"Textbooks",v:ser(n(),420,80,4,164),c:S4}],x:X(),h:230,al:"Opens by type"})+K.leg([["Lecture notes",S1],["Past papers",S2],["Textbooks",S4]]),{ic:"trending_up",sub:"Past papers climb before examinations"})}
+ ${pn("c12","Most opened this period",K.hb(ITEMS.slice(0,8).map((it,i)=>[it.c.code+" "+{n:"notes",p:"past papers",b:"textbook"}[it.t],[3120,2870,2410,1990,1720,1500,1210,990][i]]),S1),{ic:"leaderboard"})}</div>`};
+P.smm.req=()=>hdr("File requests","Requests pushed by students, with similar files found.",{rng:false,extra:`<span class="bdg">Later improvement</span>`})+`<div class="dg">${pn("c12","Requests",tb("2fr 90px 80px 1.6fr 110px 1.1fr",["Request","Course","Students","Most similar file","Similarity","Action"],[["Lecture 6 slides","CP 2101","5","Lecture 6 notes.pdf","82%",btn("Point to file","noop","link","bt")],["Past paper 2023-24","CN 211","3","Past paper 2022-23.pdf","41%",btn("Ask lecturer","noop","forward_to_inbox")],["Tutorial answers","CP 2103","2","None","0%",btn("Ask lecturer","noop","forward_to_inbox")]]),{ic:"move_to_inbox"})}</div>`;
+
+/* ----- User Manager ----- */
+const STU=[["Neema Joseph","IS",2],["Baraka Said","CE",2],["Amina Hassan","CS",1],["John Mallya","SE",1],["Rose Kileo","IS",2],["Ali Mussa","TE",2],["Grace Mbise","ITBA",1],["Peter Ngoma","CNISE",2]];
+P.um.ov=()=>hdr("Overview","All users, engagement and feedback. Aggregates only unless a record is opened.")+`<div class="dg">
+ ${kp("group","Total users","4,918","+129 this week","ok",K.spark(ser(14,4700,20,16,171)))}${kp("person_add","New students","126","+18%","ok",K.spark(ser(14,15,5,.3,172),S3))}${kp("today","Daily active","1,431","29% of students","mu",K.spark(ser(14,1300,80,6,173),S2))}${kp("feedback","Open feedback","23","5 new today","mu")}</div>
+ <div class="dg" style="margin-top:14px">
+ ${pn("c8","New students and daily active",K.line({s:[{n:"Daily active",v:ser(n(),1300,180,8,174),c:S1},{n:"New students",v:ser(n(),120,40,1,175),c:S3}],x:X(),h:220,al:"Daily active and new students"})+K.leg([["Daily active",S1],["New students",S3]]),{ic:"show_chart"})}
+ ${pn("c4","Students by year",K.donut([{l:"Year 1",v:2610,c:S1},{l:"Year 2",v:2202,c:S3}],"4,812","students"),{ic:"pie_chart"})}
+ ${pn("c12","Students by programme",K.bars({d:Object.keys(PROG).map(k=>({l:k,v:200+hsh(k)*7%420,t:PROG[k]})),h:200,al:"Students by programme"}),{ic:"bar_chart"})}</div>`;
+P.um.users=()=>hdr("Users","Review and manage users. Suspension needs an explicit grant, which is in force.",{rng:false})+`<div class="dg">${pn("c12","Students",`<div style="display:flex;gap:10px"><input class="sinp" placeholder="Search name or email" aria-label="Search users"><select class="sinp" aria-label="Programme"><option>All programmes</option>${Object.keys(PROG).map(k=>`<option>${k}</option>`)}</select><select class="sinp" aria-label="Year"><option>All years</option><option>Year 1</option><option>Year 2</option></select></div>`+
+ tb("1.4fr 90px 70px 1fr 1fr 140px 1fr 1fr",["Name","Programme","Year","Joined","Last active","Reading (7 days)","Account","Action"],STU.map((s,i)=>[`<b>${s[0]}</b>`,s[1],s[2],["Oct","Oct","Nov","Nov","Oct","Sep","Nov","Oct"][i],["Today","Today","Yesterday","3 days ago","Today","2 weeks ago","Today","Yesterday"][i],K.spark(ser(7,5,3,0,180+i),S1,110,22),i==5?st("err","Suspended"):st("ok","Active"),i==5?btn("Reactivate","noop",null,"bt"):btn("Suspend","noop")])),{ic:"group"})}</div>`;
+P.um.perf=()=>hdr("Performance and feedback","Engagement across students and what they tell us.")+`<div class="dg">
+ ${pn("c6","Reading time per student (7 days)",K.bars({d:[["0 h",620],["<1 h",1410],["1-3 h",1680],["3-6 h",820],["6 h+",282]].map(x=>({l:x[0],v:x[1]})),h:190,vals:1,al:"Reading time distribution"}),{ic:"schedule"})}
+ ${pn("c6","Top courses by reading time",K.hb(C.slice(0,6).map((c,i)=>[c.code,[920,860,640,510,430,300][i]]),S3," h"),{ic:"menu_book"})}
+ ${pn("c12","Recent feedback",[["Rose Kileo","CP 2103","Past papers for 2022 are missing.","Content"],["Amina Hassan","App","Pull reminder came twice in one evening.","App"],["Peter Ngoma","CN 211","Lecture 4 text is blurry in styled mode.","Reader"],["Grace Mbise","Kibonde","Answers are clear, please add Kiswahili.","AI"]].map(x=>`<div class="li">${I("chat")}<div class="gr"><b>${x[0]} · ${x[1]}</b><span>${x[2]}</span></div><span class="bdg">${x[3]}</span>${btn("Mark handled","noop")}</div>`).join(""),{ic:"feedback"})}</div>`;
+P.um.subs=()=>hdr("Subscriptions","Payments belong to a later release. This view shows the planned layout.",{extra:`<span class="bdg">Later release</span>`})+`<div class="dg">
+ ${kp("payments","Successful payments","0","Not yet live","mu")}${kp("pending","Pending","0","","mu")}${kp("loyalty","Subscribers","0","","mu")}${kp("account_balance_wallet","Providers","7","Mobile money and banks","mu")}</div>
+ <div class="dg" style="margin-top:14px">${pn("c12","Payment status (sample layout)",tb("1.4fr 1fr 1fr 1fr 1fr",["Student","Plan","Provider","Amount","Status"],[["Sample A","Kibonde Plus","Vodacom M-Pesa","To be confirmed",st("ok","Successful")],["Sample B","Kipanga","Airtel Money","To be confirmed",st("warn","Pending")],["Sample C","Kipanga Plus","NMB","To be confirmed",st("err","Failed")]]),{ic:"receipt"})}</div>`;
+P.um.trial=()=>hdr("AI free trial","Trial period for paid AI tools when they launch.",{rng:false})+`<div class="dg">
+ ${pn("c5","Trial period",`<div class="kp" style="padding:0;background:none"><div class="v">${S.trialDays} days</div></div><input type="range" min="3" max="30" value="${S.trialDays}" data-c2="trial" aria-label="Trial days" style="width:100%;accent-color:var(--pri)"><div style="display:flex;gap:8px">${btn("Save","trialSave","save","bp")}</div>`,{ic:"redeem"})}
+ ${pn("c7","Planned trial funnel",K.hb([["Eligible",4812],["Started trial",0],["Converted",0]],S1)+`<div class="mu sm">Counts fill once paid tools launch.</div>`,{ic:"filter_alt"})}</div>`;
+
+SCR.work=()=>{const f=(P[S.role]||{})[wp()];return `<div class="dash">${f?f():""}</div>`};
+
+/* ================= ACTIONS ================= */
+const A=window.A;
+A.wp=d=>{S.wp[S.role]=d.p;S.stack=[{s:"work"}];R();const b=document.querySelector(".app .body");if(b)b.scrollTop=0};
+A.rng=d=>{S.rng=d.g;R()};
+A.livePause=()=>{S.livePause=!S.livePause;R()};
+A.report=()=>{S.overlay={k:"report"};R()};
+A.ack=d=>{const a=S.alerts.find(x=>x.id==d.id);a.ack=true;R();snack("Alert acknowledged and logged.","check_circle")};
+A.accF=d=>{S.accF=d.f;R()};A.audF=d=>{S.audF=d.f;R()};A.logLv=d=>{S.logLv=d.v;R()};
+A.acct=d=>{const a=S.accts.find(x=>x.id==d.id);if(d.op=="sus"){S.overlay={k:"confirm",t:"Suspend "+a.n+"?",b:"New sign-ins and online sessions stop immediately. Files already on their devices follow the offline lease policy.",go:"acctSus",id:a.id};return R()}
+ if(d.op=="re"){a.s="active";snack(a.n+" reactivated.","check_circle")}else snack("Activation link sent again.","mail");R()};
+A.acctSus=d=>{const a=S.accts.find(x=>x.id==S.overlay.id);a.s="suspended";S.overlay=null;R();snack(a.n+" suspended. Logged in the audit trail.","block")};
+A.provision=()=>{S.overlay={k:"provision"};R()};
+A.provGo=()=>{const g=id=>(document.getElementById(id)||{}).value||"";const nm=g("pvn").trim();if(!nm){S.pvErr=1;return R()}S.pvErr=0;S.accts.unshift({id:Date.now(),n:nm,ro:g("pvr"),sc:g("pvs")||"To assign",s:"pending",mfa:0,la:"activation sent"});S.overlay=null;S.accF="all";R();snack("Account created. A one-use activation link was sent.","person_add")};
+A.revoke=d=>{S.grants=S.grants.filter(g=>g.id!=d.id);R();snack("Grant revoked and recorded.","key_off")};
+A.newGrant=()=>{S.overlay={k:"grant"};R()};
+A.grantGo=()=>{const g=id=>document.getElementById(id).value;S.grants.push({id:Date.now(),g:g("gc"),to:g("gt"),sc:g("gs")||"Assigned scope",ex:g("ge"),by:"System Administrator"});S.overlay=null;R();snack("Grant added. Actor, reason and scope recorded.","key")};
+A.regCourse=()=>{S.overlay={k:"course"};R()};
+A.courseGo=()=>{S.overlay=null;R();snack("Course registered for the selected programmes.","check_circle")};
+A.bkNow=()=>{snack("Backup started. You'll see it in the jobs list.","backup")};
+A.retry=d=>{const p=S.pipe[+d.i];p[3]="warn";p[4]="Retrying…";R();setTimeout(()=>{p[3]="ok";p[2]="Published";p[4]="Checks passed";R()},1600)};
+A.aiTog=d=>{d.c=d.code;const v=S.aiT[d.c];S.overlay={k:"confirm",t:(v.k?"Turn off":"Turn on")+" Kibonde for "+d.c+"?",b:v.k?"Students in this course will see that Kibonde is paused. Reading and offline files are not affected.":"Only eligible, indexed sources for this course will be used.",go:"aiTogGo",c:d.c};R()};
+A.aiTogGo=()=>{const c=S.overlay.c;S.aiT[c].k=!S.aiT[c].k;S.overlay=null;R();snack("Kibonde "+(S.aiT[c].k?"on":"off")+" for "+c+". Audited.","toggle_on")};
+A.killAll=()=>{S.overlay={k:"confirm",t:"Turn off Kibonde for all courses?",b:"Runbook RB-10. Use for wrong or unsafe answers. Students keep reading and offline access.",go:"killGo"};R()};
+A.killGo=()=>{Object.values(S.aiT).forEach(v=>v.k=false);S.overlay=null;R();snack("Kibonde is off everywhere. Incident note created.","power_settings_new")};
+A.flag=d=>{S.flags[+d.i][2]=!S.flags[+d.i][2];R()};
+A.incAck=d=>{S.inc.find(i=>i.id==d.id).st="ack";R()};A.incRes=d=>{S.inc.find(i=>i.id==d.id).st="resolved";R();snack("Incident resolved. Add the cause in the review.","task_alt")};
+A.fbOpen=d=>{S.overlay={k:"fb",id:+d.id};R()};
+A.fbGo=d=>{const f=S.fb.find(x=>x.id==S.overlay.id);f.s="rev";f.cause=d.cause;S.overlay=null;R();snack("Reviewed: "+d.cause+". Re-evaluation runs before release.","task_alt")};
+A.newOffer=()=>{S.overlay={k:"offer"};R()};
+A.offerGo=()=>{const v=document.getElementById("of1").value.trim()||"New offer";S.promo.push([v,"Kibonde beta students",document.getElementById("of2").value||"Extra questions","Draft"]);S.overlay=null;R();snack("Offer saved as a draft.","redeem")};
+A.lmPub=()=>{const o=document.getElementById("lo").value;if(!o){S.lmUp.err=true;return R()}S.lmUp.err=false;R();snack("Uploaded for "+o.split(" (")[0]+". Checks have started.","publish")};
+A.trialSave=()=>snack("Trial period saved: "+S.trialDays+" days.","save");
+A.repGo=d=>{S.overlay=null;R();snack(roleName()+" report ready ("+d.f+"). Saved to your downloads.","summarize")};
+document.addEventListener("input",e=>{if(e.target.dataset.c2=="trial"){S.trialDays=+e.target.value;const v=e.target.closest(".pn").querySelector(".v");if(v)v.textContent=S.trialDays+" days"}});
+
+/* ================= OVERLAYS ================= */
+const oldOv=window.overlayHTML;
+window.overlayHTML=function(){const o=S.overlay;if(!o||!OV[o.k])return oldOv();const sn=S.snack?`<div class="snack" role="status">${I(S.snack.ic)}<span>${esc(S.snack.t)}</span></div>`:"";return `<div class="scrim" data-a="close"></div><div class="dlg" role="dialog" style="width:${o.k=="fb"?560:460}px;max-height:86%;overflow:auto">${OV[o.k](o)}</div>`+sn};
+const fld=(id,l,inner)=>`<div class="fld"><label for="${id}">${l}</label>${inner}</div>`;
+const inp=(id,ph,er)=>`<input id="${id}" class="inp ${er?"er":""}" style="background:var(--panel2)" placeholder="${ph}">`;
+const sel=(id,opts)=>`<select id="${id}" class="inp" style="background:var(--panel2)">${opts.map(x=>`<option>${x}</option>`).join("")}</select>`;
+const acts=(go,l)=>`<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn bx" data-a="close">Cancel</button><button class="btn bp" data-a="${go}">${l}</button></div>`;
+const OV={
+ confirm:o=>`<div class="h2">${o.t}</div><p class="mu" style="margin:8px 0 0;font-size:14px">${o.b}</p>${acts(o.go,"Confirm")}`,
+ report:()=>`<div class="h2">Generate report</div><p class="mu" style="margin:6px 0 0;font-size:14px">A full report of the activities you handle, for the selected period (${S.rng=="24h"?"24 hours":S.rng=="7d"?"7 days":"30 days"}).</p>${fld("rp1","Include",sel("rp1",["All sections","Summary only","Tables only"]))}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px"><button class="btn bx" data-a="close">Cancel</button><button class="btn bn" data-a="repGo" data-f="XLSX">Excel</button><button class="btn bp" data-a="repGo" data-f="PDF">PDF</button></div>`,
+ provision:()=>`<div class="h2">Provision a staff account</div><p class="mu sm" style="margin:4px 0 0">No self-registration. The person receives a one-use activation link to verify the email and set credentials.</p>
+ ${fld("pvn","Full name",inp("pvn","For example: Dr. M. Mollel",S.pvErr))}${S.pvErr?`<div class="erm">${I("error")}Enter the full name.</div>`:""}${fld("pvd","Professional designation",sel("pvd",["Lecturer","Senior Lecturer","Assistant Lecturer","Tutorial Assistant","Staff"]))}${fld("pve","Email",inp("pve","name@udom.ac.tz"))}
+ ${fld("pvr","System role",sel("pvr",["Lecturer","Lecturer Manager","Study Material Manager","User Manager","AI Manager","T-PAPER Team"]))}${fld("pvs","Courses or scope",inp("pvs","For example: CP 2103, CP 2105"))}${acts("provGo","Create and send link")}`,
+ grant:()=>`<div class="h2">New delegated grant</div>${fld("gc","Capability",sel("gc",["Suspend student accounts","Manage AI promotions and offers","Read audit events","Restart workers","Export user reports"]))}${fld("gt","Recipient",sel("gt",["User Manager","AI Manager","Study Material Manager","Lecturer Manager 1",...TEAM.map(t=>t[0]+" (T-PAPER Team)")]))}${fld("gs","Scope",inp("gs","Which records this applies to"))}${fld("ge","Expires",sel("ge",["30 days","End of semester","Hypercare","No expiry"]))}${fld("gr","Reason",inp("gr","Why this is needed"))}${acts("grantGo","Grant")}`,
+ course:()=>`<div class="h2">Register a course</div>${fld("rc1","Course code",inp("rc1","For example: CP 2107"))}${fld("rc2","Course name",inp("rc2","Course name"))}${fld("rc3","Year and semester",sel("rc3",["Year 1 · Semester 1","Year 1 · Semester 2","Year 2 · Semester 1","Year 2 · Semester 2"]))}${fld("rc4","Programmes",inp("rc4","For example: IS, CE, TE"))}${acts("courseGo","Register")}`,
+ fb:o=>{const f=S.fb.find(x=>x.id==o.id);return `<div class="h2">Review reported answer</div><div class="mu sm" style="margin:4px 0 10px">${f.c} · reason: ${f.rs} · ${f.d}</div>
+ <div class="li" style="display:block"><b>Question</b><div style="margin-top:4px">${esc(f.q)}</div></div><div class="li" style="display:block;margin-top:8px"><b>Answer given</b><div style="margin-top:4px">${answer(f.q,C.find(c=>c.code==f.c),null).t}</div></div><div class="li" style="margin-top:8px">${I("link")}<div class="gr"><b>Sources cited</b><span>Lecture 3, page 2 · Lecture 3, page 5</span></div></div>
+ <div class="mu sm" style="margin:12px 0 6px;font-weight:600">Cause and fix</div><div style="display:flex;gap:8px;flex-wrap:wrap">${["Content fix","Retrieval fix","Prompt fix","New test item"].map(c=>`<button class="btn bt mini" data-a="fbGo" data-cause="${c}">${c}</button>`).join("")}</div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn bx" data-a="close">Close</button></div>`},
+ offer:()=>`<div class="h2">New offer</div>${fld("of1","Name",inp("of1","For example: Revision week boost"))}${fld("of2","Benefit",inp("of2","For example: 10 extra questions per day"))}${fld("of3","Audience",sel("of3",["Kibonde beta students","Year 1 students","Year 2 students"]))}${acts("offerGo","Save draft")}`};
+
+/* ================= TOOLTIP ================= */
+const tip=document.getElementById("tip");
+document.addEventListener("mousemove",e=>{const t=e.target.closest&&e.target.closest("[data-tip]");if(!t){tip.style.display="none";return}tip.innerHTML=t.dataset.tip;tip.style.display="block";const w=tip.offsetWidth;tip.style.left=Math.min(innerWidth-w-8,e.clientX+14)+"px";tip.style.top=(e.clientY+16)+"px"});
+document.addEventListener("scroll",()=>tip.style.display="none",true);
+R();
+}
+</script>
+
+<style>
+/* ===== app mode: fills the screen, controls hidden ===== */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#E6E8E4}
+.app.dark{color-scheme:dark}
+.sample{display:none}
+.stage{padding:0;height:100vh;height:100dvh;align-items:center}
+.app.w{width:100%;height:100%;border-radius:0}
+.app.m{zoom:var(--fit,1);flex:none}
+html:not(.phone) body.framed{background:#2A302E}
+html.phone .app.m{width:100%;height:100%;border-radius:0;outline:0;zoom:1}
+html.phone .sb{display:none}
+html.phone .app.m>.scr{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+html.phone .nav{height:calc(72px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom)}
+html.phone .comp~.quiet{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+html.phone .sheet{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+html.phone input,html.phone select,html.phone textarea{font-size:16px}
+html.phone .app{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html.phone .app input,html.phone .app textarea{-webkit-user-select:text;user-select:text}
+@media (max-width:339px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ctl{position:fixed;left:0;right:0;top:0;padding-top:calc(10px + env(safe-area-inset-top));max-height:70vh;overflow:auto;transform:translateY(-105%);visibility:hidden;transition:transform .2s,visibility 0s .2s}
+.ctl.show{transform:none;visibility:visible;transition:transform .2s}
+</style>
+<script>
+{
+/* ===== show / hide the prototype controls ===== */
+const bar=document.getElementById("ctl");let hideT,dwellT,holdT,start,swallow=false;
+const hide=()=>{if(document.activeElement&&bar.contains(document.activeElement)&&document.activeElement.tagName=="SELECT")return later();bar.classList.remove("show")};
+const later=(ms=4000)=>{clearTimeout(hideT);hideT=setTimeout(hide,ms)};
+const show=()=>{bar.classList.add("show");later()};
+/* mouse: rest the pointer on the very top edge */
+document.addEventListener("pointermove",e=>{if(e.pointerType!="mouse")return;
+ if(e.clientY<=4){if(!dwellT)dwellT=setTimeout(show,250)}else{clearTimeout(dwellT);dwellT=0}
+ if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>10)clearTimeout(holdT)});
+bar.addEventListener("pointermove",e=>{if(e.pointerType=="mouse")later()});
+bar.addEventListener("pointerleave",e=>{if(e.pointerType=="mouse")later(1200)});
+bar.addEventListener("pointerdown",()=>later(8000));
+bar.addEventListener("change",e=>{e.target.blur();later()});
+/* touch: press and hold the top of the screen for one second */
+document.addEventListener("pointerdown",e=>{swallow=false;if(bar.contains(e.target))return;bar.classList.remove("show");
+ if(e.pointerType=="mouse"||e.clientY>64)return;start=[e.clientX,e.clientY];holdT=setTimeout(()=>{swallow=true;show()},900)});
+document.addEventListener("touchmove",e=>{const t=e.touches[0];if(start&&Math.hypot(t.clientX-start[0],t.clientY-start[1])>10)clearTimeout(holdT)},{passive:true});
+["pointerup","pointercancel"].forEach(n=>document.addEventListener(n,()=>{clearTimeout(holdT);start=null}));
+document.addEventListener("click",e=>{if(swallow){swallow=false;e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener("contextmenu",e=>{if(PHONE&&!e.target.closest("input,textarea"))e.preventDefault()});
+
+/* ===== the phone's Back button steps back inside the app ===== */
+let pushed=0;
+const depth=()=>S.stack.length-1+(S.overlay?1:0);
+document.addEventListener("click",()=>{while(pushed<depth()){history.pushState({tp:++pushed},"")}});
+addEventListener("popstate",e=>{pushed=(e.state&&e.state.tp)||0;
+ if(S.overlay){S.overlay=null;R()}else if(S.stack.length>1)back();else if(pushed>0)history.back()});
+
+/* ===== fit and colour ===== */
+const meta=document.querySelector('meta[name="theme-color"]'),draw=window.R;
+const fit=()=>document.documentElement.style.setProperty("--fit",Math.min(1,(innerHeight-28)/820,(innerWidth-28)/380));
+window.R=function(){draw();const framed=!PHONE&&S.view=="m";document.body.classList.toggle("framed",framed);
+ const c=S.theme=="dark"?"#131816":"#E6E8E4";meta.content=c;document.body.style.background=framed?"":c};
+addEventListener("resize",fit);fit();R();
+}
+</script>
+</body>
+</html>
